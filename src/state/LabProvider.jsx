@@ -77,10 +77,10 @@ export function LabProvider({ children }) {
             { status: 'info', title: `خدت ${CONTAINER_TYPES[c.kind].ar}` }
           )
         }),
-      addChemical: (chemId) =>
+      addChemical: (chemId, opts = {}) =>
         setLab((l) => {
           if (!l.held) return withEvent(l, { status: 'warn', title: 'لازم تمسك إناء الأول' })
-          const res = attemptAdd(l.held, chemId, { hoodOn: l.hoodOn })
+          const res = attemptAdd(l.held, chemId, { hoodOn: l.hoodOn, ...opts })
           if (!res.ok) {
             return withEvent(l, {
               status: res.blocked ? 'bad' : 'warn',

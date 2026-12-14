@@ -7,7 +7,7 @@ export default function NotFound() {
       <p className="muted">يمكن اللينك قديم أو فيه غلطة.</p>
       <div className="row">
         <Link className="btn btn-primary" to="/">الرئيسية</Link>
-        <Link className="btn" to="/lab">المعمل 3D</Link>
+        <Link className="btn" to="/lab">المعمل</Link>
       </div>
     </div>
   )

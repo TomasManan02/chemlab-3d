@@ -1,68 +1,54 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import * as THREE from 'three'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useMemo, useState } from 'react'
 import { EQUIPMENT, EQUIPMENT_CATEGORIES } from '../data/equipment.js'
-import { EQUIPMENT_MODELS } from '../three/equipment3d.jsx'
 
-// Fits whatever model is selected into the preview frame and turns it slowly so
-// the shape reads at a glance.
-function FittedModel({ id }) {
-  const Model = EQUIPMENT_MODELS[id]
-  const ref = useRef(null)
-  const { camera } = useThree()
-
-  useEffect(() => {
-    const g = ref.current
-    if (!g) return
-    g.position.set(0, 0, 0)
-    g.scale.setScalar(1)
-    g.rotation.set(0, 0, 0)
-    g.updateMatrixWorld(true)
-    const box = new THREE.Box3().setFromObject(g)
-    const size = new THREE.Vector3()
-    const center = new THREE.Vector3()
-    box.getSize(size)
-    box.getCenter(center)
-    const maxDim = Math.max(size.x, size.y, size.z) || 1
-    const s = 0.62 / maxDim
-    g.scale.setScalar(s)
-    g.position.set(-center.x * s, -center.y * s, -center.z * s)
-    camera.position.set(0, 0.12, 1.05)
-    camera.lookAt(0, 0, 0)
-    camera.updateProjectionMatrix()
-  }, [id, camera])
-
-  useFrame((state, delta) => {
-    if (ref.current) ref.current.rotation.y += delta * 0.45
-  })
-
+// Simple 2D pictogram per category, drawn in SVG so the library stays a flat
+// interface with no 3D preview.
+function EquipIcon({ cat }) {
+  const stroke = '#7dd3fc'
   return (
-    <group ref={ref}>
-      <Model />
-    </group>
+    <svg viewBox="0 0 120 90" className="equip-icon" role="img" aria-label="رسم توضيحي للأداة">
+      {cat === 'glassware' && (
+        <g fill="none" stroke={stroke} strokeWidth="3">
+          <path d="M38 18 L38 62 Q38 72 48 72 L72 72 Q82 72 82 62 L82 18" />
+          <path d="M44 46 Q60 40 76 46 L76 62 Q76 66 72 66 L48 66 Q44 66 44 62 Z" fill="rgba(125,211,252,0.25)" stroke="none" />
+        </g>
+      )}
+      {cat === 'measuring' && (
+        <g fill="none" stroke={stroke} strokeWidth="3">
+          <rect x="40" y="22" width="40" height="50" rx="4" />
+          <path d="M48 34 h16 M48 44 h12 M48 54 h16" />
+        </g>
+      )}
+      {cat === 'heating' && (
+        <g fill="none" stroke={stroke} strokeWidth="3">
+          <path d="M44 62 h32 M52 62 L56 40 h8 L68 62" />
+          <path d="M60 34 q6 -8 0 -16 q-6 -8 0 -14" stroke="#f59e0b" />
+        </g>
+      )}
+      {cat === 'separation' && (
+        <g fill="none" stroke={stroke} strokeWidth="3">
+          <path d="M40 20 h40 L64 50 v22 h-8 V50 Z" />
+          <path d="M52 56 h16" />
+        </g>
+      )}
+      {cat === 'transfer' && (
+        <g fill="none" stroke={stroke} strokeWidth="3">
+          <path d="M40 30 h26 l14 12 v10" />
+          <path d="M50 24 h18 v10" />
+          <circle cx="80" cy="60" r="5" />
+        </g>
+      )}
+      {cat === 'safety' && (
+        <g fill="none" stroke={stroke} strokeWidth="3">
+          <circle cx="60" cy="45" r="24" />
+          <path d="M44 45 q16 -14 32 0 q-16 14 -32 0" />
+        </g>
+      )}
+    </svg>
   )
 }
 
-function EquipmentPreview({ id }) {
-  if (!EQUIPMENT_MODELS[id]) {
-    return (
-      <div style={{ height: 220, display: 'grid', placeItems: 'center' }} className="muted">
-        الأداة دي لسه من غير موديل 3D
-      </div>
-    )
-  }
-  return (
-    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0.12, 1.05], fov: 40 }} gl={{ antialias: true }}>
-      <color attach="background" args={['#061020']} />
-      <ambientLight intensity={1.4} />
-      <directionalLight position={[2, 3, 2]} intensity={2.2} />
-      <directionalLight position={[-2, 1, -1]} intensity={0.8} color="#8fd6ff" />
-      <FittedModel id={id} />
-    </Canvas>
-  )
-}
-
-export default function Equipment() {
+export default function Equipment({ embedded = false }) {
   const [cat, setCat] = useState('all')
   const [q, setQ] = useState('')
   const [selected, setSelected] = useState('burette')
@@ -81,29 +67,15 @@ export default function Equipment() {
 
   return (
     <>
-      <h1>مكتبة الأدوات المعملية</h1>
-      <p className="muted">
-        {EQUIPMENT.length} أداة مقسّمة على 6 مجموعات. الأدوات اللي عليها موديل 3D موجودة كمان في المعمل نفسه على طاولة
-        الأدوات ولوحة السلامة، وتقدر تقف عندها وتضغط E تقرا بطاقتها.
-      </p>
-      <div className="grid grid-2" style={{ marginBottom: '1rem', alignItems: 'start' }}>
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div style={{ height: 220, background: '#061020' }}>
-            <EquipmentPreview id={selected} />
-          </div>
-          <div style={{ padding: '0.5rem 0.8rem' }} className="muted">
-            موديل 3D للأداة المختارة
-          </div>
-        </div>
-        <div className="card">
-          <h3>{sel ? sel.ar : 'اختار أداة'}</h3>
-          <p className="muted" style={{ fontSize: '0.9rem', marginBottom: '0.4rem' }}>{sel ? sel.desc : ''}</p>
-          <div style={{ fontSize: '0.88rem' }}>
-            <div><strong>الوظيفة:</strong> <span className="muted">{sel ? sel.use : ''}</span></div>
-            <div style={{ color: 'var(--amber)', marginTop: '0.3rem' }}><strong>سلامة:</strong> {sel ? sel.safety : ''}</div>
-          </div>
-        </div>
-      </div>
+      {!embedded && (
+        <>
+          <h1>مكتبة الأدوات المعملية</h1>
+          <p className="muted">
+            {EQUIPMENT.length} أداة في ٦ مجموعات: الاسم بالعربي والإنجليزي، الوصف، الوظيفة، وملاحظات السلامة.
+          </p>
+        </>
+      )}
+
       <div className="filters">
         <button className={cat === 'all' ? 'active' : ''} onClick={() => setCat('all')}>الكل</button>
         {EQUIPMENT_CATEGORIES.map((c) => (
@@ -111,24 +83,39 @@ export default function Equipment() {
         ))}
       </div>
       <input type="search" placeholder="دوّر على أداة" value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: '1rem' }} />
-      <div className="grid grid-2">
-        {list.map((e) => (
-          <div
-            className="card"
-            key={e.id}
-            onClick={() => setSelected(e.id)}
-            style={{ cursor: 'pointer', borderColor: selected === e.id ? 'var(--cyan)' : undefined }}
-          >
-            <div className="row between">
-              <h3 style={{ margin: 0 }}>{e.ar}</h3>
-              <small className="muted">{e.en}</small>
-            </div>
-            <p className="muted" style={{ fontSize: '0.88rem', margin: '0.4rem 0' }}>{e.desc}</p>
-            <div style={{ fontSize: '0.86rem' }}>
-              <div><strong>الوظيفة:</strong> <span className="muted">{e.use}</span></div>
-              <div style={{ color: 'var(--amber)', marginTop: '0.25rem' }}><strong>سلامة:</strong> {e.safety}</div>
-            </div>
+
+      <div className="grid grid-2" style={{ alignItems: 'start', marginBottom: '1rem' }}>
+        <div className="card">
+          <div className="row between">
+            <h3 style={{ margin: 0 }}>{sel ? sel.ar : 'اختار أداة'}</h3>
+            <span className="pill" style={{ direction: 'ltr' }}>{sel ? sel.en : ''}</span>
           </div>
+          <EquipIcon cat={sel?.cat} />
+          <p className="muted" style={{ fontSize: '0.9rem', marginBottom: '0.4rem' }}>{sel ? sel.desc : ''}</p>
+          <div style={{ fontSize: '0.88rem' }}>
+            <div><strong>الوظيفة:</strong> <span className="muted">{sel ? sel.use : ''}</span></div>
+            <div style={{ color: 'var(--amber)', marginTop: '0.3rem' }}><strong>سلامة:</strong> {sel ? sel.safety : ''}</div>
+          </div>
+        </div>
+        <div className="card">
+          <h3>إزاي تستخدمها في التطبيق</h3>
+          <ul className="list muted" style={{ fontSize: '0.88rem' }}>
+            <li>في صفحة المعمل تختار إناء (كأس، دورق، أنبوبة) وتشتغل عليه بأزرار: إضافة، تسخين، قياس، ترشيح.</li>
+            <li>في التجارب الإرشادية الخطوات بتتعلّم لوحدها لما تعمل الحركة المطلوبة.</li>
+            <li>في محاكي التفاعلات بتختار المادتين والكمية والتركيز وتشوف النتيجة والمعادلة.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="grid grid-3">
+        {list.map((e) => (
+          <button key={e.id} className={`card selectable ${selected === e.id ? 'selected' : ''}`} onClick={() => setSelected(e.id)}>
+            <div className="row between">
+              <strong>{e.ar}</strong>
+              <small className="muted" style={{ direction: 'ltr' }}>{e.en}</small>
+            </div>
+            <div className="muted" style={{ fontSize: '0.83rem', marginTop: '0.25rem' }}>{e.use}</div>
+          </button>
         ))}
       </div>
     </>

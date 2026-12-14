@@ -120,7 +120,7 @@ export function attemptAdd(container, chemId, opts = {}) {
   const chem = CHEMICALS_BY_ID[chemId]
   if (!chem) return { ok: false, message: 'مادة غير معروفة في المخزن.' }
   const cap = CONTAINER_TYPES[container.kind].capacity
-  const amount = chem.dose
+  const amount = opts.amount != null ? Number(opts.amount) : chem.dose
   if (chem.state === 'liquid' && container.volume + amount > cap) {
     return { ok: false, message: `${CONTAINER_TYPES[container.kind].ar} سعته ${cap} مل، ومش هيكفي الكمية دي. افرغ الإناء الأول.` }
   }

@@ -44,7 +44,7 @@ export default function Quiz({ questions, onFinish }) {
         </button>
       ) : (
         <div className="card" style={{ marginTop: '0.6rem' }}>
-          <strong>نتيجتك: {score} / {questions.length}</strong>
+          <strong>نتيجتك: <span className="num">{score} / {questions.length}</span></strong>
           <p className="muted" style={{ marginBottom: 0, fontSize: '0.88rem' }}>
             {score === questions.length ? 'ممتاز! فاهم التجربة كويس.' : 'راجع الشرح فوق وجرب تاني.'}
           </p>

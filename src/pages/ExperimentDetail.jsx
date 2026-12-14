@@ -1,13 +1,12 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { EXPERIMENTS } from '../data/experiments.js'
-import { useLab } from '../state/LabProvider.jsx'
 import { useProgress } from '../state/ProgressProvider.jsx'
 import Quiz from '../components/Quiz.jsx'
+import Bench2D from '../components/Bench2D.jsx'
 
 export default function ExperimentDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { setMission } = useLab()
   const progress = useProgress()
   const exp = EXPERIMENTS.find((e) => e.id === id)
 
@@ -20,14 +19,11 @@ export default function ExperimentDetail() {
     )
   }
 
-  const ready = exp.ready !== false
+  const ready = true
   const done = progress.state.completed[exp.id]
   const quizResult = progress.state.quiz[exp.id]
 
-  const startInLab = () => {
-    setMission(exp.id)
-    navigate('/lab')
-  }
+  const startInLab = () => navigate('/lab')
 
   const saveReport = () => {
     progress.addReport({
@@ -84,21 +80,21 @@ export default function ExperimentDetail() {
       </div>
 
       <div className="card" style={{ marginTop: '1rem' }}>
-        <div className="row between">
-          <h3 style={{ margin: 0 }}>خطوات التنفيذ في المعمل</h3>
-          <button className="btn btn-primary" disabled={!ready} onClick={startInLab}>
-            {ready ? 'ابدأ التجربة في المعمل 3D' : 'الجهاز لسه مش مبني في المعمل'}
-          </button>
+        <div className="row between wrap">
+          <h3 style={{ margin: 0 }}>المحاكاة التفاعلية</h3>
+          <span className="pill">نفّذ الخطوات بنفسك واتعلّم عليها</span>
         </div>
-        {!ready && (
-          <p className="muted" style={{ fontSize: '0.85rem', marginTop: '0.5rem' }}>
-            التجربة دي محتاجة جهاز تحليل كهربائي بأقطاب وأنابيب تجميع غاز، وده لسه مش مبني في المعمل. الشرح والاختبار شغالين عادي.
-          </p>
-        )}
-        <ol className="list" style={{ marginTop: '0.6rem' }}>
+        <div style={{ marginTop: '0.8rem' }}>
+          <Bench2D steps={exp.steps} />
+        </div>
+        <div className="eq" style={{ marginTop: '0.7rem' }}>{exp.equation}</div>
+      </div>
+
+      <div className="card" style={{ marginTop: '1rem' }}>
+        <h3>خطوات التنفيذ بالتفصيل</h3>
+        <ol className="list" style={{ marginTop: '0.4rem' }}>
           {exp.steps.map((s, i) => <li key={i}>{s.text}</li>)}
         </ol>
-        <div className="eq" style={{ marginTop: '0.6rem' }}>{exp.equation}</div>
       </div>
 
       <div className="grid grid-2" style={{ marginTop: '1rem' }}>
@@ -117,7 +113,7 @@ export default function ExperimentDetail() {
       <div className="card" style={{ marginTop: '1rem' }}>
         <div className="row between">
           <h3 style={{ margin: 0 }}>اختبار بعد التجربة</h3>
-          {quizResult && <span className="pill pill-green">آخر نتيجة: {quizResult.score}/{quizResult.total}</span>}
+          {quizResult && <span className="pill pill-green">آخر نتيجة: <span className="num">{quizResult.score}/{quizResult.total}</span></span>}
         </div>
         <div style={{ marginTop: '0.6rem' }}>
           <Quiz
@@ -130,7 +126,7 @@ export default function ExperimentDetail() {
         </div>
         <div className="row" style={{ marginTop: '0.8rem' }}>
           <button className="btn" onClick={saveReport}>احفظ تقرير في الدفتر</button>
-          {ready && <button className="btn btn-ghost" onClick={startInLab}>افتح المعمل على التجربة</button>}
+          <Link className="btn btn-ghost" to="/lab">افتح المعمل الحر</Link>
         </div>
       </div>
     </>

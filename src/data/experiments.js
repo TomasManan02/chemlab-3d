@@ -1,5 +1,5 @@
 // Guided experiments. Each step carries a check(lab) predicate evaluated against
-// the live laboratory state, so the mission panel in the 3D lab ticks steps off
+// the live bench state, so the step list on the experiment page ticks each step off
 // only when the student really did the action.
 
 const inAny = (lab, fn) => lab.containers.some(fn) || (lab.held ? fn(lab.held) : false)

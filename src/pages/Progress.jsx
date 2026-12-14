@@ -1,71 +1,83 @@
-import { Link } from 'react-router-dom'
-import { useProgress, STAGES } from '../state/ProgressProvider.jsx'
+import { useProgress } from '../state/ProgressProvider.jsx'
 import { EXPERIMENTS } from '../data/experiments.js'
+import Assessment from '../components/Assessment.jsx'
+import { Link } from 'react-router-dom'
 
 export default function Progress() {
   const p = useProgress()
-  const { completed, quiz, profile } = p.state
-  const done = Object.keys(completed).length
+  const done = Object.keys(p.state.completed).length
   const percent = Math.round((done / EXPERIMENTS.length) * 100)
-  const stageAr = STAGES.find((s) => s.id === profile.stage)?.ar || ''
+  const quizCount = Object.keys(p.state.quiz).length
+  const avg = quizCount
+    ? Math.round(
+        Object.values(p.state.quiz).reduce((a, q) => a + (q.total ? (q.score / q.total) * 100 : 0), 0) / quizCount
+      )
+    : 0
 
   return (
     <>
-      <div className="row between">
-        <div>
-          <h1>تقدمي وتقييمي</h1>
-          <p className="muted" style={{ marginBottom: 0 }}>{profile.name} — {stageAr}</p>
+      <h1>تقدمي والتقييم</h1>
+      <p className="muted">متابعة التجارب المكتملة، نتائج الاختبارات، الشارات، واختبار سريع بأسئلة صح/خطأ وشامل.</p>
+
+      <div className="grid grid-4" style={{ marginBottom: '1rem' }}>
+        <div className="card">
+          <small className="muted">تجارب مكتملة</small>
+          <h2 style={{ margin: '0.2rem 0' }} className="num">{done} / {EXPERIMENTS.length}</h2>
+          <div className="progress-bar"><div style={{ width: `${percent}%` }} /></div>
         </div>
-        <div className="row">
-          <button className="btn" onClick={() => window.print()}>🖨️ شهادة / PDF</button>
-          <Link className="btn btn-primary" to="/lab">كمّل في المعمل</Link>
+        <div className="card">
+          <small className="muted">اختبارات تجارب</small>
+          <h2 style={{ margin: '0.2rem 0' }}>{quizCount}</h2>
+        </div>
+        <div className="card">
+          <small className="muted">متوسط الدرجات</small>
+          <h2 style={{ margin: '0.2rem 0' }}>{avg}%</h2>
+        </div>
+        <div className="card">
+          <small className="muted">الشارات</small>
+          <h2 style={{ margin: '0.2rem 0' }} className="num">{p.badges.length} / {p.allBadges.length}</h2>
         </div>
       </div>
 
-      <div className="card" style={{ marginTop: '1rem' }}>
+      <div className="card" style={{ marginBottom: '1rem' }}>
+        <h3>الشارات</h3>
+        <div className="row wrap">
+          {p.allBadges.map((b) => {
+            const earned = p.badges.some((x) => x.id === b.id)
+            return (
+              <span key={b.id} className={`badge ${earned ? 'earned' : ''}`} title={`${b.need} تجارب`}>
+                <span>{b.icon}</span> {b.ar}
+              </span>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="card" style={{ marginBottom: '1rem' }}>
         <div className="row between">
-          <strong>نسبة الإنجاز</strong>
-          <strong>{percent}%</strong>
+          <h3 style={{ margin: 0 }}>التجارب</h3>
+          <Link className="btn btn-sm" to="/experiments">كل التجارب</Link>
         </div>
-        <div className="progress-bar" style={{ marginTop: '0.4rem' }}><div style={{ width: percent + '%' }} /></div>
-        <div className="row" style={{ marginTop: '0.7rem' }}>
-          {p.allBadges.map((b) => (
-            <span key={b.id} className="badge" style={{ opacity: p.badges.some((x) => x.id === b.id) ? 1 : 0.3 }}>
-              {b.icon} {b.ar}
-            </span>
-          ))}
+        <div className="stack" style={{ marginTop: '0.6rem' }}>
+          {EXPERIMENTS.map((e) => {
+            const c = p.state.completed[e.id]
+            const q = p.state.quiz[e.id]
+            return (
+              <div key={e.id} className="row between progress-row">
+                <Link to={`/experiments/${e.id}`} style={{ color: 'inherit' }}>{e.title}</Link>
+                <span className="row" style={{ gap: '0.4rem' }}>
+                  {q && <span className="pill num">{q.score}/{q.total}</span>}
+                  <span className={`pill ${c ? 'pill-green' : ''}`}>{c ? 'خلصتها' : 'لسه'}</span>
+                </span>
+              </div>
+            )
+          })}
         </div>
       </div>
 
-      {done === EXPERIMENTS.length && (
-        <div className="card" style={{ marginTop: '1rem', borderColor: 'var(--cyan)' }}>
-          <h3>شهادة إتمام 🏆</h3>
-          <p style={{ marginBottom: 0 }}>
-            نشهد بأن {profile.name} أكمل {done} تجربة في معمل ChemLab 3D الافتراضي ({stageAr}).
-          </p>
-        </div>
-      )}
-
-      <div className="section-head"><h2>تفاصيل كل تجربة</h2></div>
-      <div className="card scroll-x">
-        <table className="table">
-          <thead>
-            <tr><th>التجربة</th><th>المستوى</th><th>الحالة</th><th>نتيجة الاختبار</th></tr>
-          </thead>
-          <tbody>
-            {EXPERIMENTS.map((e) => {
-              const q = quiz[e.id]
-              return (
-                <tr key={e.id}>
-                  <td><Link to={'/experiments/' + e.id}>{e.title}</Link></td>
-                  <td>{e.difficulty}</td>
-                  <td>{completed[e.id] ? <span className="pill pill-green">مكتملة</span> : <span className="pill">لسه</span>}</td>
-                  <td>{q ? q.score + ' / ' + q.total : '—'}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+      <div className="card">
+        <h3>اختبار سريع</h3>
+        <Assessment onScore={(score, total, mode) => p.log(`اختبار ${mode === 'tf' ? 'صح/خطأ' : 'شامل'}: ${score}/${total}`)} />
       </div>
     </>
   )

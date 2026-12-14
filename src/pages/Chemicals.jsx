@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CHEMICALS, CHEMICAL_CATEGORIES } from '../data/chemicals.js'
 
-export default function Chemicals() {
+export default function Chemicals({ embedded = false }) {
   const [cat, setCat] = useState('all')
   const [q, setQ] = useState('')
 
@@ -18,10 +18,9 @@ export default function Chemicals() {
 
   return (
     <>
-      <h1>خزانة المواد الكيميائية</h1>
+      {!embedded && <h1>خزانة المواد الكيميائية</h1>}
       <p className="muted">
-        {CHEMICALS.length} مادة موجودة في المعمل. كل زجاجة في الخزانة على يمين المعمل ليها بطاقة زي اللي هنا: الصيغة، الحالة،
-        الكثافة التقريبية للـ pH، وتعليمات التخزين والسلامة.
+        {CHEMICALS.length} مادة متاحة في المحاكاة. كل مادة ليها بطاقة: الصيغة، الحالة، pH التقريبي، ودرجة السلامة وتعليمات التخزين.
       </p>
       <div className="filters">
         <button className={cat === 'all' ? 'active' : ''} onClick={() => setCat('all')}>الكل</button>
@@ -61,9 +60,9 @@ export default function Chemicals() {
       <div className="card" style={{ marginTop: '1rem' }}>
         <strong>عايز تجرب بنفسك؟</strong>
         <p className="muted" style={{ fontSize: '0.88rem', margin: '0.3rem 0 0.6rem' }}>
-          ادخل المعمل، خُد كأس من رف الأدوات، وروح للخزانة على يمينك واضغط E عند الزجاجة عشان تضيف منها.
+          افتح المعمل، اختار إناء، وضيف المادة بالكمية اللي تحبها من قائمة المواد.
         </p>
-        <Link className="btn btn-primary" to="/lab">ادخل المعمل</Link>
+        <Link className="btn btn-primary" to="/lab">افتح المعمل</Link>
       </div>
     </>
   )

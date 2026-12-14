@@ -2,6 +2,17 @@ import { Link } from 'react-router-dom'
 import { useProgress, STAGES } from '../state/ProgressProvider.jsx'
 import { EXPERIMENTS } from '../data/experiments.js'
 
+const TILES = [
+  { to: '/lab', icon: '🧪', title: 'المعمل الافتراضي', text: 'إناء ومواد وأزرار: أضف، سخّن، قيس، رشّح.' },
+  { to: '/periodic-table', icon: '⚛️', title: 'الجدول الدوري', text: '١١٨ عنصر بتفاصيل وموديل ذرة.' },
+  { to: '/experiments', icon: '📋', title: 'التجارب', text: '١٦ تجربة بخطوات ومحاكاة واختبار.' },
+  { to: '/library', icon: '📚', title: 'مكتبة الكيمياء', text: 'أدوات، مواد، صيغ، تعريفات، قوانين.' },
+  { to: '/reactions', icon: '⚖️', title: 'محاكي التفاعلات', text: 'مادتين + كمية + تركيز = نتيجة ومعادلة.' },
+  { to: '/molecules', icon: '🧬', title: 'بنية الجزيئات', text: 'نماذج قابلة للتدوير والتكبير.' },
+  { to: '/safety', icon: '🦺', title: 'مركز السلامة', text: 'معدات، رموز خطر، سيناريوهات.' },
+  { to: '/progress', icon: '🏅', title: 'تقدمي', text: 'درجات، شارات، واختبار سريع.' },
+]
+
 export default function Dashboard() {
   const p = useProgress()
   const { profile, completed, quiz, notebook, activity } = p.state
@@ -11,18 +22,18 @@ export default function Dashboard() {
 
   return (
     <>
-      <div className="row between" style={{ marginBottom: '1rem' }}>
+      <div className="row between wrap" style={{ marginBottom: '1rem' }}>
         <div>
           <h1>أهلًا {profile.name} 👋</h1>
-          <p className="muted" style={{ marginBottom: 0 }}>ده ملخص تقدمك في معمل ChemLab 3D.</p>
+          <p className="muted" style={{ marginBottom: 0 }}>لوحة الطالب: كل أدوات الكيمياء في مكان واحد.</p>
         </div>
-        <Link className="btn btn-primary" to="/lab">ادخل المعمل 3D</Link>
+        <Link className="btn btn-primary" to="/lab">افتح المعمل</Link>
       </div>
 
       <div className="grid grid-4" style={{ marginBottom: '1rem' }}>
         <div className="card">
           <small className="muted">التجارب المكتملة</small>
-          <h2 style={{ margin: '0.2rem 0' }}>{done} / {EXPERIMENTS.length}</h2>
+          <h2 style={{ margin: '0.2rem 0' }} className="num">{done} / {EXPERIMENTS.length}</h2>
           <div className="progress-bar"><div style={{ width: `${percent}%` }} /></div>
         </div>
         <div className="card">
@@ -44,53 +55,33 @@ export default function Dashboard() {
         </div>
       </div>
 
+      <div className="grid grid-4" style={{ marginBottom: '1rem' }}>
+        {TILES.map((t) => (
+          <Link key={t.to} to={t.to} className="card tile">
+            <div style={{ fontSize: '1.5rem' }}>{t.icon}</div>
+            <strong style={{ display: 'block', marginTop: '0.3rem' }}>{t.title}</strong>
+            <span className="muted" style={{ fontSize: '0.84rem' }}>{t.text}</span>
+          </Link>
+        ))}
+      </div>
+
       <div className="grid grid-2">
         <div className="card">
           <h3>ملفي</h3>
           <label>الاسم</label>
           <input type="text" value={profile.name} onChange={(e) => p.setProfile({ name: e.target.value })} />
-          <div style={{ marginTop: '0.6rem' }} className="row">
-            <span className="pill">{stageAr}</span>
-            <span className="pill pill-green">{p.badges.length} شارة</span>
-          </div>
+          <label style={{ marginTop: '0.6rem' }}>المرحلة</label>
+          <select value={profile.stage} onChange={(e) => p.setProfile({ stage: e.target.value })}>
+            {STAGES.map((s) => <option key={s.id} value={s.id}>{s.ar}</option>)}
+          </select>
         </div>
         <div className="card">
-          <h3>الشارات</h3>
-          <div className="row">
-            {p.allBadges.map((b) => (
-              <span key={b.id} className="badge" style={{ opacity: p.badges.some((x) => x.id === b.id) ? 1 : 0.35 }} title={`${b.need} تجارب`}>
-                {b.icon} {b.ar}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="section-head"><h2>التجارب المتاحة</h2><Link className="muted" to="/experiments">كل التجارب ←</Link></div>
-      <div className="grid grid-3">
-        {EXPERIMENTS.slice(0, 6).map((e) => (
-          <Link key={e.id} to={`/experiments/${e.id}`} className="card" style={{ color: 'inherit' }}>
-            <div className="row between">
-              <span className="pill">{e.difficulty}</span>
-              {completed[e.id] && <span className="pill pill-green">مكتملة</span>}
-            </div>
-            <h3 style={{ marginTop: '0.4rem', fontSize: '1rem' }}>{e.title}</h3>
-            <small className="muted">{e.grade}</small>
-          </Link>
-        ))}
-      </div>
-
-      <div className="section-head"><h2>آخر النشاطات</h2></div>
-      <div className="card">
-        {activity.length === 0 ? (
-          <p className="muted" style={{ marginBottom: 0 }}>لسه مفيش نشاط. ابدأ أول تجربة من المعمل.</p>
-        ) : (
-          <ul className="list" style={{ fontSize: '0.9rem' }}>
-            {activity.slice(0, 8).map((a, i) => (
-              <li key={i}>{a.text} <small className="muted">— {new Date(a.at).toLocaleDateString('ar-EG')}</small></li>
-            ))}
+          <h3>آخر النشاطات</h3>
+          {activity.length === 0 && <p className="muted" style={{ fontSize: '0.9rem' }}>لسه مفيش نشاط. ابدأ بتجربة أو اختبار.</p>}
+          <ul className="list muted" style={{ fontSize: '0.86rem' }}>
+            {activity.slice(0, 8).map((a, i) => <li key={i}>{a.text}</li>)}
           </ul>
-        )}
+        </div>
       </div>
     </>
   )

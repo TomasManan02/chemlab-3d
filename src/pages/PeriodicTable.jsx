@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ELEMENTS, ELEMENT_CATEGORIES, CATEGORY_AR } from '../data/elements.js'
-import AtomModel from '../three/AtomModel.jsx'
+import BohrAtom from '../components/BohrAtom.jsx'
 
 export function shellsOf(el) {
   const map = {}
@@ -13,6 +13,35 @@ export function shellsOf(el) {
   return Object.keys(map)
     .sort((a, b) => a - b)
     .map((k) => map[k])
+}
+
+
+const GASES = ['H', 'He', 'N', 'O', 'F', 'Ne', 'Cl', 'Ar', 'Kr', 'Xe', 'Rn', 'Og']
+const LIQUIDS = ['Hg', 'Br']
+
+const CATEGORY_PROPERTY = {
+  alkali: 'فلز لين لامع، نشط جدًا، بيتفاعل مع الماء وينتج هيدروجين وقاعدة، وبيتأكسد بسرعة في الهواء.',
+  alkaline: 'فلز لامع نشط، أقل نشاطًا من الفلزات القلوية، وبيعطي ألوان مميزة في اختبار اللهب.',
+  transition: 'فلز لامع صلب، موصل جيد للحرارة والكهرباء، وبيعمل مركبات ملوّنة وأعداد تأكسد متعددة.',
+  post: 'فلز أو شبه فلز أقل نشاطًا، بيستخدم في السبائك والصناعة.',
+  metalloid: 'خصائصه بين الفلز واللافلز، وبيستخدم أشباه موصلات في الإلكترونيات.',
+  nonmetal: 'لافلز، ضعيف التوصيل، بيكوّن روابط تساهمية، وكثير منه غازات أو مواد صلبة هشة.',
+  halogen: 'لافلز نشط جدًا، بيكوّن أملاح مع الفلزات، ونشاطه بيقل لأسفل المجموعة.',
+  noble: 'غاز نبيل: مستوياته ممتلئة فمابيتفاعلش بسهولة، وبيستخدم في الإضاءة واللحام.',
+  lanthanide: 'فلز أرضي نادر، بيستخدم في المغناطيسات القوية والليزر وشاشات العرض.',
+  actinide: 'فلز مشع، ومعظمه صناعي، وبيستخدم في الطاقة النووية والأبحاث.',
+  unknown: 'عنصر صناعي فائق الثقل، خصائصه مش مؤكدة عمليًا.',
+}
+
+export function stateOf(symbol) {
+  if (GASES.includes(symbol)) return 'غاز'
+  if (LIQUIDS.includes(symbol)) return 'سائل'
+  return 'صلب'
+}
+
+export function valenceOf(el) {
+  const shells = shellsOf(el)
+  return shells[shells.length - 1] || 0
 }
 
 export default function PeriodicTable() {
@@ -59,7 +88,7 @@ export default function PeriodicTable() {
         onChange={(e) => setQ(e.target.value)}
         style={{ marginBottom: '0.8rem' }}
       />
-      <div className="scroll-x">
+      <div className="scroll-x ptable-wrap" dir="ltr">
         <div className="ptable">
           {cells.map(({ e, row, col }) => (
             <button
@@ -91,15 +120,18 @@ export default function PeriodicTable() {
                 <tr><th>التصنيف</th><td>{CATEGORY_AR[selected.category]}</td></tr>
                 <tr><th>التوزيع الإلكتروني</th><td style={{ direction: 'ltr', textAlign: 'left' }}>{selected.config}</td></tr>
                 <tr><th>عدد المستويات</th><td>{shellsOf(selected).length}</td></tr>
+                <tr><th>إلكترونات المستوى الأخير</th><td>{valenceOf(selected)}</td></tr>
+                <tr><th>الحالة الفيزيائية (٢٥°س)</th><td>{stateOf(selected.symbol)}</td></tr>
+                <tr><th>التوزيع الكامل</th><td style={{ direction: 'ltr', textAlign: 'left', fontSize: '0.78rem' }}>{selected.configFull}</td></tr>
               </tbody>
             </table>
           </div>
           <div className="card">
             <h3>موديل الذرة (مبسّط)</h3>
-            <div style={{ height: 240 }}>
-              <AtomModel shells={shellsOf(selected)} />
-            </div>
+            <BohrAtom shells={shellsOf(selected)} symbol={selected.symbol} size={240} />
             <small className="muted">الموديل ده تعليمي مبسط (نواة + مستويات إلكترونية)، مش توزيع كمّي حقيقي.</small>
+            <h3 style={{ marginTop: '0.8rem' }}>خصائص العنصر</h3>
+            <p className="muted" style={{ fontSize: '0.9rem', marginBottom: 0 }}>{CATEGORY_PROPERTY[selected.category]}</p>
           </div>
         </div>
       )}

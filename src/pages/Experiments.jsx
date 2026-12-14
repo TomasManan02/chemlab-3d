@@ -24,7 +24,7 @@ export default function Experiments() {
     <>
       <h1>مكتبة التجارب</h1>
       <p className="muted">
-        كل تجربة بتتنفذ بإيدك جوه المعمل 3D: بتفتحها، تمشي للطاولة، وتعمل الخطوات بنفسك. الخطوات بتتعلّم عليها لما تتنفذ فعلًا.
+        كل تجربة فيها محاكاة تفاعلية جوه صفحتها: تنفّذ الخطوات بأزرار وكميات، والخطوات بتتعلّم عليها لما تتنفذ فعلًا.
       </p>
       <div className="filters">
         <button className={stage === 'all' ? 'active' : ''} onClick={() => setStage('all')}>كل المراحل</button>
