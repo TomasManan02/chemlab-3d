@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLab } from '../state/LabProvider.jsx'
 import { CHEMICALS, CHEMICAL_CATEGORIES } from '../data/chemicals.js'
 import { CONTAINER_TYPES, describeContainer, indicatorName } from '../simulation/engine.js'
@@ -99,16 +99,33 @@ export default function Bench2D({ steps = null, compact = false }) {
   const unit = chem?.state === 'solid' ? 'جم' : 'مل'
   const last = lab.events[0]
 
-  const stepState = useMemo(() => {
-    if (!steps) return []
-    return steps.map((s) => {
-      try {
-        return !!s.check(lab)
-      } catch (e) {
-        return false
-      }
+  // Steps latch: once a step is satisfied it stays ticked, because a later step
+  // often consumes the thing the earlier step needed (sand filtered out, acid
+  // used up, container rinsed).
+  const [stepState, setStepState] = useState(() => (steps ? steps.map(() => false) : []))
+
+  useEffect(() => {
+    setStepState(steps ? steps.map(() => false) : [])
+  }, [steps])
+
+  useEffect(() => {
+    if (!steps) return
+    setStepState((prev) => {
+      let changed = false
+      const next = steps.map((s, i) => {
+        if (prev[i]) return true
+        let ok = false
+        try {
+          ok = !!s.check(lab)
+        } catch (e) {
+          ok = false
+        }
+        if (ok) changed = true
+        return ok
+      })
+      return changed ? next : prev
     })
-  }, [steps, lab])
+  }, [lab, steps])
 
   return (
     <div className="bench">
@@ -192,7 +209,7 @@ export default function Bench2D({ steps = null, compact = false }) {
         <div className="bench-steps">
           <div className="row between">
             <strong style={{ fontSize: '0.9rem' }}>خطوات التجربة</strong>
-            <small className="muted num">{stepState.filter(Boolean).length} / {steps.length}</small>
+            <small className="muted">خلصت <bdi>{stepState.filter(Boolean).length}</bdi> من <bdi>{steps.length}</bdi></small>
           </div>
           <ol className="list steps">
             {steps.map((s, i) => (

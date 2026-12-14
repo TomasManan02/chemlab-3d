@@ -59,11 +59,11 @@ export default function Home() {
               <Link className="btn btn-ghost" to="/reactions">محاكي التفاعلات</Link>
             </div>
             <div className="row wrap" style={{ marginTop: '1.1rem', gap: '1.2rem' }}>
-              <span className="muted"><strong style={{ color: 'var(--cyan)' }}>{EXPERIMENTS.length}</strong> تجربة إرشادية</span>
-              <span className="muted"><strong style={{ color: 'var(--cyan)' }}>{RULES.length}</strong> قاعدة تفاعل متحققة</span>
-              <span className="muted"><strong style={{ color: 'var(--cyan)' }}>{EQUIPMENT.length}</strong> أداة معملية</span>
-              <span className="muted"><strong style={{ color: 'var(--cyan)' }}>118</strong> عنصر</span>
-              <span className="muted"><strong style={{ color: 'var(--cyan)' }}>{MOLECULES.length}</strong> جزيء</span>
+              <span className="muted"><strong style={{ color: 'var(--cyan)' }}>١٦</strong> تجربة إرشادية</span>
+              <span className="muted"><strong style={{ color: 'var(--cyan)' }}>١٧</strong> قاعدة تفاعل متحققة</span>
+              <span className="muted"><strong style={{ color: 'var(--cyan)' }}>٢٩</strong> أداة معملية</span>
+              <span className="muted"><strong style={{ color: 'var(--cyan)' }}>١١٨</strong> عنصر</span>
+              <span className="muted"><strong style={{ color: 'var(--cyan)' }}>٦</strong> جزيئات</span>
             </div>
           </div>
           <div className="hero-art-wrap"><BenchArt /></div>

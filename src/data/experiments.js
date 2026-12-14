@@ -11,6 +11,11 @@ export const helpers = {
   hot: (t) => (lab) => inAny(lab, (c) => c.temp >= t),
   reading: (kind) => (lab) => (lab.readings || []).some((r) => r.kind === kind),
   placed: (kind) => (lab) => (lab.containers || []).some((c) => c.kind === kind),
+  have: (kind) => (lab) => (!!lab.held && lab.held.kind === kind) || (lab.containers || []).some((c) => c.kind === kind),
+  // A substance that the follow-up reaction consumes straight away still counts
+  // as added: either it is present now, or the rule that ate it has fired.
+  added: (id, ruleId) => (lab) =>
+    inAny(lab, (c) => (c.species && c.species[id] > 0) || (c.solids && c.solids[id] > 0) || (c.applied || []).includes(ruleId)),
   hood: (lab) => !!lab.hoodOn,
   gas: (g) => (lab) => inAny(lab, (c) => c.gas === g),
   precip: (lab) => inAny(lab, (c) => !!c.precipitate),
@@ -20,7 +25,7 @@ export const helpers = {
     (lab.containers || []).filter((c) => (c.applied || []).includes(ruleId)).length >= n,
 }
 
-const { has, reacted, hot, reading, placed, hood, gas, precip, indicatorIn, filtered, count } = helpers
+const { has, added, reacted, hot, reading, placed, have, hood, gas, precip, indicatorIn, filtered, count } = helpers
 
 export const EXPERIMENTS = [
   {
@@ -38,7 +43,7 @@ export const EXPERIMENTS = [
     chemicals: ['ماء مقطر', 'رمل'],
     safety: ['نظارة واقية عند التعامل مع الغبار', 'لا تستنشق غبار الرمل'],
     steps: [
-      { text: 'خُد كأس زجاجي من رف الأدوات', check: placed('beaker') },
+      { text: 'خُد كأس زجاجي من رف الأدوات', check: have('beaker') },
       { text: 'ضيف ماء مقطر للكأس (زجاجة الماء على الرف الأيمن)', check: has('water', 20) },
       { text: 'ضيف الرمل للكأس واتفرج على المعلق', check: has('sand') },
       { text: 'قيس كتلة المحتوى بالميزان', check: reading('mass') },
@@ -69,9 +74,9 @@ export const EXPERIMENTS = [
     chemicals: ['ماء مقطر', 'ملح طعام صلب'],
     safety: ['الإناء السخن ميتلمسش مباشرة', 'استخدم ماسك أو فوطة حرارية'],
     steps: [
-      { text: 'خُد كأس وحطه على الطاولة', check: placed('beaker') },
+      { text: 'خُد كأس وحطه على الطاولة', check: have('beaker') },
       { text: 'ضيف ماء مقطر', check: has('water', 20) },
-      { text: 'ضيف ملح الطعام الصلب واتفرج على الذوبان', check: has('nacl') },
+      { text: 'ضيف ملح الطعام الصلب واتفرج على الذوبان', check: added('nacl', 'dissolve_nacl') },
       { text: 'سخّن الكأس على الموقد ٣ مرات لحد ما الماء يقل', check: hot(100) },
       { text: 'شوف بلورات الملح اللي ظهرت في القاع', check: has('nacl_solid') },
     ],
@@ -99,7 +104,7 @@ export const EXPERIMENTS = [
     chemicals: ['ماء مقطر', 'حمض الهيدروكلوريك', 'كاشف عام'],
     safety: ['نظارة وجوانتي مع الأحماض', 'لا تخلط حمض وقاعدة بدون تعليمات'],
     steps: [
-      { text: 'خُد كأس وحطه على الطاولة', check: placed('beaker') },
+      { text: 'خُد كأس وحطه على الطاولة', check: have('beaker') },
       { text: 'ضيف ماء مقطر', check: has('water', 20) },
       { text: 'ضيف حمض الهيدروكلوريك', check: has('hcl') },
       { text: 'ضيف الكاشف العام واتفرج على اللون', check: has('indicator') },
@@ -129,11 +134,11 @@ export const EXPERIMENTS = [
     chemicals: ['ماء مقطر', 'ملح طعام صلب'],
     safety: ['اقرأ الحجم على التدريج عند مستوى العين'],
     steps: [
-      { text: 'خُد كأس وحطه على الطاولة', check: placed('beaker') },
+      { text: 'خُد كأس وحطه على الطاولة', check: have('beaker') },
       { text: 'ضيف ٢٥ مل ماء مقطر (كمية واحدة)', check: has('water', 20) },
-      { text: 'ضيف الملح الصلب واتفرج على الذوبان', check: has('nacl') },
+      { text: 'ضيف الملح الصلب واتفرج على الذوبان', check: added('nacl', 'dissolve_nacl') },
       { text: 'قيس كتلة المحتوى بالميزان', check: reading('mass') },
-      { text: 'احسب التركيز: الكتلة ÷ الحجم × ١٠٠', check: has('nacl') },
+      { text: 'احسب التركيز: الكتلة ÷ الحجم × ١٠٠', check: added('nacl', 'dissolve_nacl') },
     ],
     equation: 'NaCl(s) → Na⁺(aq) + Cl⁻(aq)',
     observations: ['المحلول شفاف.', 'كتلة المحتوى أكبر من كتلة الماء لوحده بمقدار كتلة الملح.'],
@@ -243,7 +248,7 @@ export const EXPERIMENTS = [
     chemicals: ['نترات الفضة', 'محلول كلوريد الصوديوم', 'محلول كبريتات النحاس', 'هيدروكسيد الصوديوم'],
     safety: ['نترات الفضة بتصبغ الجلد', 'مركبات النحاس سامة'],
     steps: [
-      { text: 'خُد كأس وضيف نترات الفضة', check: has('agno3') },
+      { text: 'خُد كأس وضيف نترات الفضة', check: added('agno3', 'agno3_nacl') },
       { text: 'ضيف محلول كلوريد الصوديوم وشوف الراسب الأبيض', check: reacted('agno3_nacl') },
       { text: 'افرغ الكأس وكرر مع كبريتات النحاس + هيدروكسيد الصوديوم', check: reacted('cuso4_naoh') },
     ],
@@ -273,7 +278,7 @@ export const EXPERIMENTS = [
     steps: [
       { text: 'خُد كأس وضيف حمض الهيدروكلوريك', check: has('hcl') },
       { text: 'ضيف بيكربونات الصوديوم وولّد الغاز', check: gas('CO₂') },
-      { text: 'ضيف ماء الجير على نفس المحتوى', check: has('limewater') },
+      { text: 'ضيف ماء الجير على نفس المحتوى', check: added('limewater', 'limewater_co2') },
       { text: 'شوف التعكر الأبيض (CaCO₃)', check: reacted('limewater_co2') },
     ],
     equation: 'Ca(OH)₂ + CO₂ → CaCO₃↓ + H₂O',
@@ -326,7 +331,7 @@ export const EXPERIMENTS = [
     chemicals: ['حمض الهيدروكلوريك', 'هيدروكسيد الصوديوم', 'كاشف عام'],
     safety: ['ضيف القاعدة نقطة نقطة', 'نظارة واقية'],
     steps: [
-      { text: 'خُد دورق مخروطي وحطه على الطاولة', check: placed('flask') },
+      { text: 'خُد دورق مخروطي وحطه على الطاولة', check: have('flask') },
       { text: 'ضيف الحمض للدورق', check: has('hcl') },
       { text: 'ضيف الكاشف العام (هيتحول أحمر)', check: indicatorIn((ph) => ph < 6) },
       { text: 'ضيف القاعدة لحد ما اللون يبقى أخضر (نقطة التعادل)', check: reacted('neutralization_hcl_naoh') },
@@ -383,7 +388,7 @@ export const EXPERIMENTS = [
     chemicals: ['محلول كبريتات النحاس', 'برادة الحديد'],
     safety: ['مركبات النحاس سامة', 'اغسل الإيد بعد التجربة'],
     steps: [
-      { text: 'خُد كأس وضيف محلول كبريتات النحاس', check: has('cuso4') },
+      { text: 'خُد كأس وضيف محلول كبريتات النحاس', check: added('cuso4', 'dissolve_cuso4') },
       { text: 'ضيف برادة الحديد وشوف تغير اللون', check: reacted('cuso4_fe') },
       { text: 'سجّل ملاحظتك: النحاس ترسب على الحديد', check: reacted('cuso4_fe') },
     ],
@@ -413,7 +418,7 @@ export const EXPERIMENTS = [
     steps: [
       { text: 'شغّل دولاب الغازات (روح للدولاب واضغط E)', check: hood },
       { text: 'خُد كأس وضيف حمض الهيدروكلوريك', check: has('hcl') },
-      { text: 'ضيف حبيبات الزنك', check: has('zn') },
+      { text: 'ضيف حبيبات الزنك', check: added('zn', 'hcl_zn') },
       { text: 'شوف الفقاعات: الغاز هيدروجين', check: reacted('hcl_zn') },
     ],
     equation: 'Zn + 2HCl → ZnCl₂ + H₂↑',
@@ -440,7 +445,7 @@ export const EXPERIMENTS = [
     safety: ['كبريتات النحاس سامة', 'التبخير يكون في مكان جيد التهوية'],
     steps: [
       { text: 'خُد كأس وضيف ماء مقطر', check: has('water', 20) },
-      { text: 'ضيف بلورات كبريتات النحاس واتفرج على اللون الأزرق', check: has('cuso4') },
+      { text: 'ضيف بلورات كبريتات النحاس واتفرج على اللون الأزرق', check: added('cuso4', 'dissolve_cuso4') },
       { text: 'سخّن المحلول لحد ما الماء يقل', check: hot(100) },
       { text: 'شوف البلورات الزرقاء في القاع', check: has('cuso4_solid') },
     ],
