@@ -168,7 +168,7 @@ export default function LabPage() {
       <div className="lab-hud">
         <div className="lab-top">
           <Link className="lab-chip" to="/dashboard">← خروج</Link>
-          <span className="lab-chip">🧪 المعمل الحر</span>
+          <span className="lab-chip hide-mobile">🧪 المعمل الحر</span>
           <span className="lab-chip">{lab.hoodOn ? '🌬️ دولاب الغازات شغال' : '🚫 دولاب الغازات مقفول'}</span>
           {lab.held ? (
             <span className="lab-chip">✋ {CONTAINER_TYPES[lab.held.kind].ar} — {describeContainer(lab.held)}</span>
@@ -310,7 +310,7 @@ export default function LabPage() {
               <li><strong>E</strong>: تفاعل — خُد إناء، ضيف مادة، اسكب، سخّن، اقيس</li>
               <li><strong>Q</strong>: حط الإناء اللي في إيدك على الطاولة</li>
               <li><strong>ESC</strong>: توقف وتفتح القائمة</li>
-              {isTouch && <li>على الموبايل: عصاية تحكم تحت شمال، وزرار «تفاعل» تحت يمين، واسحب في الشاشة عشان تبص</li>}
+              {isTouch && <li>على الموبايل: عصاية التحكم تحت على اليمين، وزرار «تفاعل» تحت على الشمال، واسحب بإيدك في الشاشة عشان تبص</li>}
             </ul>
             <button
               className="btn btn-primary btn-block"
