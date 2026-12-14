@@ -212,7 +212,7 @@ function FumeHood({ on }) {
       </mesh>
       <mesh position={[5.95, 2.0, -3.52]}>
         <planeGeometry args={[1.85, 1.4]} />
-        <meshPhysicalMaterial color="#a9dcf2" transparent opacity={on ? 0.12 : 0.34} roughness={0.05} side={THREE.DoubleSide} />
+        <meshStandardMaterial color="#a9dcf2" transparent opacity={on ? 0.12 : 0.34} roughness={0.05} side={THREE.DoubleSide} />
       </mesh>
       <mesh position={[5.95, 1.0, -4.45]}>
         <boxGeometry args={[1.7, 0.04, 1.6]} />
@@ -400,7 +400,7 @@ function Props() {
       {[-3.9, -3.3, -2.7, -2.1].map((z) => (
         <mesh key={z} position={[-6.8, 2.03, z]}>
           <cylinderGeometry args={[0.06, 0.06, 0.2, 16]} />
-          <meshPhysicalMaterial color="#bfe4f7" transparent opacity={0.6} roughness={0.1} />
+          <meshStandardMaterial color="#bfe4f7" transparent opacity={0.6} roughness={0.1} />
         </mesh>
       ))}
       <mesh position={[-6.88, 1.75, 2.0]} rotation={[0, Math.PI / 2, 0]}>

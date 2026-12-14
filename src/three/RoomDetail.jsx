@@ -34,17 +34,17 @@ export default function RoomDetail() {
         {[-1.35, -1.15, -0.95, -0.75].map((x) => (
           <mesh key={x} position={[x, 1.11, -0.2]}>
             <cylinderGeometry args={[0.028, 0.028, 0.16, 12]} />
-            <meshPhysicalMaterial color="#dff3ff" transparent opacity={0.55} roughness={0.08} />
+            <meshStandardMaterial color="#dff3ff" transparent opacity={0.55} roughness={0.08} />
           </mesh>
         ))}
         {/* wash bottle + beaker set */}
         <mesh position={[0.9, 1.03, -0.15]}>
           <cylinderGeometry args={[0.06, 0.07, 0.2, 16]} />
-          <meshPhysicalMaterial color="#cfe9ff" transparent opacity={0.5} roughness={0.1} />
+          <meshStandardMaterial color="#cfe9ff" transparent opacity={0.5} roughness={0.1} />
         </mesh>
         <mesh position={[0.55, 0.99, 0.18]}>
           <cylinderGeometry args={[0.07, 0.06, 0.12, 18]} />
-          <meshPhysicalMaterial color="#dff3ff" transparent opacity={0.45} roughness={0.1} />
+          <meshStandardMaterial color="#dff3ff" transparent opacity={0.45} roughness={0.1} />
         </mesh>
         <Label3D text="طاولة معمل وسط القاعة" position={[0, 1.32, 0]} scale={0.8} />
       </group>
@@ -58,7 +58,7 @@ export default function RoomDetail() {
           </mesh>
           <mesh position={[0, 0, 0.21]}>
             <planeGeometry args={[1.7, 0.85]} />
-            <meshPhysicalMaterial color="#bfe4f7" transparent opacity={0.28} roughness={0.06} />
+            <meshStandardMaterial color="#bfe4f7" transparent opacity={0.28} roughness={0.06} />
           </mesh>
           <mesh position={[0, 0, 0.16]}>
             <boxGeometry args={[1.6, 0.03, 0.02]} />
@@ -67,7 +67,7 @@ export default function RoomDetail() {
           {[-0.55, 0, 0.55].map((cx) => (
             <mesh key={cx} position={[cx, 0.18, 0.02]}>
               <cylinderGeometry args={[0.05, 0.05, 0.22, 14]} />
-              <meshPhysicalMaterial color="#cfe9ff" transparent opacity={0.5} roughness={0.1} />
+              <meshStandardMaterial color="#cfe9ff" transparent opacity={0.5} roughness={0.1} />
             </mesh>
           ))}
         </group>
@@ -151,7 +151,7 @@ export default function RoomDetail() {
         {[-0.2, 0.05, 0.25].map((x) => (
           <mesh key={x} position={[x, 0.58, 0]}>
             <cylinderGeometry args={[0.05, 0.05, 0.16, 14]} />
-            <meshPhysicalMaterial color="#cfe9ff" transparent opacity={0.55} roughness={0.1} />
+            <meshStandardMaterial color="#cfe9ff" transparent opacity={0.55} roughness={0.1} />
           </mesh>
         ))}
         <Label3D text="عربة نقل الأدوات" position={[0, 1.15, 0]} scale={0.7} />

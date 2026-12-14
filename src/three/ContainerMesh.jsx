@@ -44,7 +44,7 @@ export default function ContainerMesh({ container, scale = 2.2, showSteam = true
       {/* glass body */}
       <mesh position={[0, h / 2, 0]}>
         <cylinderGeometry args={[r, r, h, 28, 1, true]} />
-        <meshPhysicalMaterial
+        <meshStandardMaterial
           color="#dff3ff"
           transparent
           opacity={0.26}
@@ -57,7 +57,7 @@ export default function ContainerMesh({ container, scale = 2.2, showSteam = true
       {/* bottom */}
       <mesh position={[0, 0.003, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[r, 28]} />
-        <meshPhysicalMaterial color="#dff3ff" transparent opacity={0.35} roughness={0.05} side={THREE.DoubleSide} />
+        <meshStandardMaterial color="#dff3ff" transparent opacity={0.35} roughness={0.05} side={THREE.DoubleSide} />
       </mesh>
       {/* rim */}
       <mesh position={[0, h, 0]} rotation={[-Math.PI / 2, 0, 0]}>

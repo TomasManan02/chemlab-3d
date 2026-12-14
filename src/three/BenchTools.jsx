@@ -22,11 +22,11 @@ export function FunnelStation() {
       </mesh>
       <mesh position={[0, 0.4, 0]}>
         <coneGeometry args={[0.075, 0.13, 20, 1, true]} />
-        <meshPhysicalMaterial {...glass} side={2} />
+        <meshStandardMaterial {...glass} side={2} />
       </mesh>
       <mesh position={[0, 0.3, 0]}>
         <cylinderGeometry args={[0.014, 0.014, 0.1, 12]} />
-        <meshPhysicalMaterial {...glass} />
+        <meshStandardMaterial {...glass} />
       </mesh>
       <mesh position={[0, 0.4, 0]}>
         <coneGeometry args={[0.062, 0.1, 18, 1, true]} />
@@ -35,11 +35,11 @@ export function FunnelStation() {
       <group position={[0, 0.06, 0]}>
         <mesh position={[0, 0.05, 0]}>
           <coneGeometry args={[0.06, 0.1, 18]} />
-          <meshPhysicalMaterial {...glass} />
+          <meshStandardMaterial {...glass} />
         </mesh>
         <mesh position={[0, 0.13, 0]}>
           <cylinderGeometry args={[0.02, 0.02, 0.08, 12]} />
-          <meshPhysicalMaterial {...glass} />
+          <meshStandardMaterial {...glass} />
         </mesh>
       </group>
       <Label3D text="قمع الترشيح" position={[0, 0.62, 0]} scale={0.75} />
@@ -68,11 +68,11 @@ export function ElectrolysisRig({ state }) {
     <group position={[4.55, 0.92, -3.05]}>
       <mesh position={[0, 0.09, 0]}>
         <cylinderGeometry args={[0.12, 0.12, 0.18, 24, 1, true]} />
-        <meshPhysicalMaterial {...glass} side={2} />
+        <meshStandardMaterial {...glass} side={2} />
       </mesh>
       <mesh position={[0, 0.02, 0]}>
         <cylinderGeometry args={[0.12, 0.12, 0.01, 24]} />
-        <meshPhysicalMaterial {...glass} />
+        <meshStandardMaterial {...glass} />
       </mesh>
       <mesh position={[0, 0.1, 0]}>
         <cylinderGeometry args={[0.11, 0.11, 0.15, 24]} />
@@ -90,7 +90,7 @@ export function ElectrolysisRig({ state }) {
           <group key={'t' + x} position={[x, 0.3, 0]}>
             <mesh>
               <cylinderGeometry args={[0.022, 0.022, 0.18, 14, 1, true]} />
-              <meshPhysicalMaterial {...glass} side={2} />
+              <meshStandardMaterial {...glass} side={2} />
             </mesh>
             <mesh position={[0, 0.09 - fill * 0.09, 0]}>
               <cylinderGeometry args={[0.019, 0.019, Math.max(0.002, fill * 0.17), 12]} />
