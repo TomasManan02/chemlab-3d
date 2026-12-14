@@ -46,8 +46,7 @@ export default function RoomDetail() {
           <cylinderGeometry args={[0.07, 0.06, 0.12, 18]} />
           <meshStandardMaterial color="#dff3ff" transparent opacity={0.45} roughness={0.1} />
         </mesh>
-        <Label3D text="طاولة معمل وسط القاعة" position={[0, 1.32, 0]} scale={0.8} />
-      </group>
+        </group>
 
       {/* wall cabinets with glass doors above the back bench */}
       {[-3.2, -1.0, 1.2, 3.4].map((x) => (

@@ -2,11 +2,11 @@ import { Canvas } from '@react-three/fiber'
 import { Suspense, useMemo } from 'react'
 import LabScene from './LabScene.jsx'
 import Player from './Player.jsx'
-import { BOTTLES, PLAYER_START, SLOTS, STATIONS } from './labLayout.js'
+import { BOTTLES, EQUIPMENT_STATIONS, PLAYER_START, SLOTS, STATIONS } from './labLayout.js'
 import { CONTAINER_TYPES } from '../simulation/engine.js'
 
 export function buildInteractables(lab) {
-  const list = [...STATIONS, ...BOTTLES]
+  const list = [...STATIONS, ...BOTTLES, ...EQUIPMENT_STATIONS]
   SLOTS.forEach((slot) => {
     const container = lab.containers.find((c) => c.slot === slot.id)
     list.push({

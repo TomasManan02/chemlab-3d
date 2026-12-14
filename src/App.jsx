@@ -5,6 +5,7 @@ import Layout from './components/Layout.jsx'
 import Home from './pages/Home.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import LabPage from './pages/LabPage.jsx'
+import Lab2D from './pages/Lab2D.jsx'
 import Experiments from './pages/Experiments.jsx'
 import ExperimentDetail from './pages/ExperimentDetail.jsx'
 import Equipment from './pages/Equipment.jsx'
@@ -24,6 +25,7 @@ export default function App() {
       <LabProvider>
         <Routes>
           <Route path="/lab" element={<LabPage />} />
+          <Route path="/lab2d" element={<Lab2D />} />
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
             <Route path="/dashboard" element={<Dashboard />} />

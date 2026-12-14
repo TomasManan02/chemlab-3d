@@ -1,12 +1,14 @@
 import * as THREE from 'three'
-import { useEffect, useRef } from 'react'
-import { BOTTLES, BOTTLE_SHELVES, ROOM, SLOTS, STATIONS } from './labLayout.js'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { BOTTLES, BOTTLE_SHELVES, EQUIPMENT_STATIONS, ROOM, SLOTS, STATIONS } from './labLayout.js'
 import { CHEMICALS_BY_ID } from '../data/chemicals.js'
 import { CONTAINER_TYPES } from '../simulation/engine.js'
 import Label3D from './Label3D.jsx'
 import ContainerMesh from './ContainerMesh.jsx'
 import RoomDetail from './RoomDetail.jsx'
 import { FunnelStation, ElectrolysisRig } from './BenchTools.jsx'
+import { EQUIPMENT_MODELS } from './equipment3d.jsx'
 
 const HALF_W = ROOM.width / 2
 const HALF_D = ROOM.depth / 2
@@ -393,6 +395,46 @@ function SinkAndSafety() {
   )
 }
 
+// Sprite label that hides once the player is close enough for the HUD prompt to
+// carry the name, so bench labels never stack up in the middle of the screen.
+function NearLabel({ text, position, scale = 0.6, hideWithin = 1.35 }) {
+  const ref = useRef(null)
+  const tmp = useMemo(() => new THREE.Vector3(), [])
+  useFrame(({ camera }) => {
+    const g = ref.current
+    if (!g) return
+    const d = camera.position.distanceTo(g.getWorldPosition(tmp))
+    g.visible = d > hideWithin
+  })
+  return (
+    <group ref={ref} position={position}>
+      <Label3D text={text} position={[0, 0, 0]} scale={scale} />
+    </group>
+  )
+}
+
+function EquipmentBench() {
+  return (
+    <group>
+      {EQUIPMENT_STATIONS.map((st, i) => {
+        const Model = EQUIPMENT_MODELS[st.payload]
+        if (!Model) return null
+        const isPpe = st.kind === 'ppe'
+        return (
+          <group key={st.id} position={[st.pos[0], st.pos[1], st.pos[2]]} rotation={isPpe ? [Math.PI / 2, 0, 0] : [0, 0.4, 0]}>
+            <Model />
+            {!isPpe && (
+              <NearLabel text={st.label} position={[0, i % 2 === 0 ? 0.3 : 0.52, 0]} scale={0.42} />
+            )}
+          </group>
+        )
+      })}
+      <NearLabel text="طاولة الأدوات والأجهزة" position={[-2.5, 1.85, 1.35]} scale={0.62} />
+      <Label3D text="معدات السلامة الشخصية" position={[-2.55, 1.95, 5.3]} scale={0.8} />
+    </group>
+  )
+}
+
 function SlotContainers({ lab }) {
   return (
     <group>
@@ -482,6 +524,7 @@ export default function LabScene({ lab }) {
       <group scale={1.25}><FunnelStation /></group>
       </StaticGroup>
       <group scale={1.35}><ElectrolysisRig state={lab.electrolysis} /></group>
+      <EquipmentBench />
       <SlotContainers lab={lab} />
     </>
   )

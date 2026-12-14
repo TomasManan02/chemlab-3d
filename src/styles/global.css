@@ -280,3 +280,23 @@ label { font-size: 0.85rem; color: var(--muted); display: block; margin-bottom: 
   .lab-log { max-height: 30vh; width: min(300px, 60vw); }
   .lab-panel { width: min(320px, 94vw); max-height: 46vh; }
 }
+
+@media print {
+  .site-header, .footer, .no-print { display: none !important; }
+  body { background: #fff !important; color: #111 !important; }
+  main.page { padding: 0 !important; }
+  .report:not(.printing) { display: none !important; }
+  .card { background: #fff !important; border: 1px solid #999 !important; color: #111 !important; box-shadow: none !important; }
+  .card .muted, .card small { color: #333 !important; }
+}
+
+.lab-nogl {
+  position: fixed;
+  inset-inline: 0.6rem;
+  top: 3.6rem;
+  z-index: 40;
+  max-width: 22rem;
+  margin: 0 auto;
+  text-align: center;
+  padding: 0.8rem;
+}

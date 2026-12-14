@@ -28,6 +28,22 @@ export const STATIONS = [
 ]
 
 // Reagent bottles live on two shelves of the chemical cabinet along the right wall.
+export const EQUIPMENT_STATIONS = [
+  { id: 'eq-burette', kind: 'equipment', payload: 'burette', pos: [-3.7, 0.9, 1.05], radius: 1.9, label: 'سحاحة' },
+  { id: 'eq-cylinder', kind: 'equipment', payload: 'graduated-cylinder', pos: [-3.22, 0.9, 1.05], radius: 1.9, label: 'أسطوانة مدرّجة' },
+  { id: 'eq-volflask', kind: 'equipment', payload: 'volumetric-flask', pos: [-2.74, 0.9, 1.05], radius: 1.9, label: 'دورق حجمي' },
+  { id: 'eq-sepfunnel', kind: 'equipment', payload: 'separating-funnel', pos: [-2.26, 0.9, 1.05], radius: 1.9, label: 'قمع فصل' },
+  { id: 'eq-hotplate', kind: 'hotplate', payload: 'hot-plate', pos: [-1.78, 0.9, 1.05], radius: 1.9, label: 'سطح تسخين' },
+  { id: 'eq-tripod', kind: 'equipment', payload: 'tripod', pos: [-1.36, 0.9, 1.05], radius: 1.9, label: 'حامل ثلاثي' },
+  { id: 'eq-pipette', kind: 'equipment', payload: 'pipette', pos: [-3.6, 0.9, 0.62], radius: 1.9, label: 'ماصة' },
+  { id: 'eq-spatula', kind: 'equipment', payload: 'spatula', pos: [-3.05, 0.9, 0.62], radius: 1.9, label: 'ملعقة' },
+  { id: 'eq-tongs', kind: 'equipment', payload: 'tongs', pos: [-2.5, 0.9, 0.62], radius: 1.9, label: 'ماسك' },
+  { id: 'eq-watchglass', kind: 'equipment', payload: 'watch-glass', pos: [-1.95, 0.9, 0.62], radius: 1.9, label: 'زجاجة ساعة' },
+  { id: 'eq-goggles', kind: 'ppe', payload: 'goggles', pos: [-2.95, 1.5, 5.32], radius: 1.8, label: 'نظارة واقية' },
+  { id: 'eq-gloves', kind: 'ppe', payload: 'gloves', pos: [-2.55, 1.5, 5.32], radius: 1.8, label: 'جوانتي' },
+  { id: 'eq-coat', kind: 'ppe', payload: 'lab-coat', pos: [-2.15, 1.45, 5.32], radius: 1.8, label: 'بالطو المعمل' },
+]
+
 export const BOTTLE_SHELVES = [
   { y: 1.09, x: 6.52, zStart: -2.9, gap: 0.5, count: 9 },
   { y: 1.64, x: 6.52, zStart: -2.9, gap: 0.5, count: 8 },
@@ -51,7 +67,7 @@ export const BLOCKERS = [
   { x1: BENCH.x1, z1: BENCH.z1, x2: BENCH.x2, z2: BENCH.z2 },
   { x1: 6.05, z1: -3.35, x2: 7.1, z2: 1.7 },
   { x1: -7.1, z1: -3.45, x2: -5.55, z2: -0.1 },
-  { x1: -3.85, z1: 1.15, x2: -0.55, z2: 2.3 },
+  { x1: -3.95, z1: 0.35, x2: -1.05, z2: 1.45 },
   { x1: 5.1, z1: 2.3, x2: 5.95, z2: 2.95 },
   { x1: 4.9, z1: -5.5, x2: 7.1, z2: -3.55 },
   { x1: -7.1, z1: -5.5, x2: -6.4, z2: 5.5 },

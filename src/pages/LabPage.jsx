@@ -5,6 +5,7 @@ import { useLab } from '../state/LabProvider.jsx'
 import { useProgress } from '../state/ProgressProvider.jsx'
 import { EXPERIMENTS } from '../data/experiments.js'
 import { CHEMICALS_BY_ID } from '../data/chemicals.js'
+import { EQUIPMENT } from '../data/equipment.js'
 import { CONTAINER_TYPES, describeContainer, indicatorName } from '../simulation/engine.js'
 
 function Joystick({ input }) {
@@ -66,6 +67,14 @@ export default function LabPage() {
   const progress = useProgress()
   const navigate = useNavigate()
   const input = useMemo(() => ({ keys: {}, move: { x: 0, y: 0 }, look: { x: 0, y: 0 } }), [])
+  const noWebGL = useMemo(() => {
+    try {
+      const c = document.createElement('canvas')
+      return !(c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'))
+    } catch (e) {
+      return true
+    }
+  }, [])
   const [focus, setFocus] = useState(null)
   const [paused, setPaused] = useState(false)
   const [intro, setIntro] = useState(true)
@@ -104,6 +113,8 @@ export default function LabPage() {
     else if (focus.kind === 'sink') actions.rinseHeld()
     else if (focus.kind === 'filter') actions.filterHeld()
     else if (focus.kind === 'electrolysis') actions.toggleElectrolysis()
+    else if (focus.kind === 'hotplate') actions.heatHeld()
+    else if (focus.kind === 'equipment' || focus.kind === 'ppe') setInfoCard(focus.label)
     else if (focus.kind === 'hood') actions.toggleHood()
     else if (focus.kind === 'info') setInfoCard(focus.label)
   }, [focus, lab.held, actions])
@@ -135,6 +146,8 @@ export default function LabPage() {
     if (focus.kind === 'sink') return lab.held ? 'اغسل الإناء وافرغه' : 'حوض الغسيل'
     if (focus.kind === 'filter') return lab.held ? 'رشّح اللي في إيدك على القمع' : 'قمع الترشيح — امسك إناء فيه صلب غير ذائب'
     if (focus.kind === 'electrolysis') return lab.electrolysis.on ? 'اقفل التيار' : 'شغّل التيار (تحليل الماء)'
+    if (focus.kind === 'hotplate') return lab.held ? 'سخّن الإناء على السطح الكهربي' : 'سطح تسخين — امسك إناء'
+    if (focus.kind === 'equipment' || focus.kind === 'ppe') return 'اعرف وظيفة ' + focus.label + ' وقواعد استخدامه'
     if (focus.kind === 'hood') return lab.hoodOn ? 'اقفل شفط الغازات' : 'شغّل شفط الغازات'
     if (focus.kind === 'info') return `اعرف أكتر: ${focus.label}`
     return null
@@ -168,6 +181,15 @@ export default function LabPage() {
 
   return (
     <div className="lab-root">
+      {noWebGL && (
+        <div className="lab-nogl card">
+          <strong>العرض ثلاثي الأبعاد مش شغال على الجهاز ده.</strong>
+          <p style={{ margin: '0.3rem 0 0.5rem', fontSize: '0.85rem' }}>
+            تقدر تعمل نفس التجارب بالمعمل البسيط (2D) بنفس محرك التفاعلات.
+          </p>
+          <Link className="btn btn-sm btn-primary" to="/lab2d">افتح المعمل البسيط</Link>
+        </div>
+      )}
       <LabCanvas lab={lab} input={input} onFocus={setFocus} onLockChange={onLockChange} paused={paused || intro} />
       <div className="lab-hud">
         <div className="lab-top">
@@ -331,6 +353,7 @@ export default function LabPage() {
             <div className="row" style={{ marginTop: '0.6rem' }}>
               <Link className="btn btn-ghost btn-sm" to="/experiments">التجارب الإرشادية</Link>
               <Link className="btn btn-ghost btn-sm" to="/chemicals">خزانة المواد</Link>
+              <Link className="btn btn-ghost btn-sm" to="/lab2d">الوضع البسيط (2D)</Link>
             </div>
           </div>
         </div>
@@ -345,6 +368,7 @@ export default function LabPage() {
               <button className="btn btn-primary" onClick={() => setPaused(false)}>استكمال</button>
               <button className="btn" onClick={() => { actions.resetLab(); setPaused(false) }}>إعادة ضبط المعمل</button>
               <Link className="btn btn-ghost" to="/experiments">التجارب</Link>
+              <Link className="btn btn-ghost" to="/lab2d">الوضع البسيط (2D)</Link>
               <Link className="btn btn-ghost" to="/dashboard">الخروج</Link>
             </div>
           </div>
@@ -354,14 +378,33 @@ export default function LabPage() {
       {infoCard && (
         <div className="lab-menu" onClick={() => setInfoCard(null)}>
           <div className="card lab-menu-card" onClick={(e) => e.stopPropagation()}>
-            <h3>{infoCard}</h3>
-            <p className="muted" style={{ fontSize: '0.88rem' }}>
-              {infoCard.includes('غسالة العين')
-                ? 'غسالة العين تُستخدم لو دخلت مادة كيميائية في عينك: افتح العين واغسلها ١٥ دقيقة متواصلة.'
-                : infoCard.includes('طفاية')
-                ? 'طفاية CO₂ مناسبة لحرائق المواد الكيميائية والكهرباء. اسحب الخابور، وجّه للقاعدة، واضغط.'
-                : 'قواعد المعمل: نظارة وجوانتي دائمًا، ممنوع الأكل والشرب، التفاعلات الغازية داخل دولاب الغازات، ونظّف مكانك بعد التجربة.'}
-            </p>
+            {(() => {
+              const eq = EQUIPMENT.find((x) => x.ar === infoCard)
+              if (eq) {
+                return (
+                  <>
+                    <h3>{eq.ar} <small className="muted">{eq.en}</small></h3>
+                    <p className="muted" style={{ fontSize: '0.9rem' }}>{eq.desc}</p>
+                    <div style={{ fontSize: '0.9rem' }}>
+                      <div><strong>الوظيفة:</strong> <span className="muted">{eq.use}</span></div>
+                      <div style={{ color: 'var(--amber)', marginTop: '0.3rem' }}><strong>سلامة:</strong> {eq.safety}</div>
+                    </div>
+                  </>
+                )
+              }
+              return (
+                <>
+                  <h3>{infoCard}</h3>
+                  <p className="muted" style={{ fontSize: '0.88rem' }}>
+                    {infoCard.includes('غسالة العين')
+                      ? 'غسالة العين تُستخدم لو دخلت مادة كيميائية في عينك: افتح العين واغسلها ١٥ دقيقة متواصلة.'
+                      : infoCard.includes('طفاية')
+                      ? 'طفاية CO2 مناسبة لحرائق المواد الكيميائية والكهرباء. اسحب الخابور، وجّه للقاعدة، واضغط.'
+                      : 'قواعد المعمل: نظارة وجوانتي دائمًا، ممنوع الأكل والشرب، التفاعلات الغازية داخل دولاب الغازات، ونظّف مكانك بعد التجربة.'}
+                  </p>
+                </>
+              )
+            })()}
             <button className="btn btn-sm" onClick={() => setInfoCard(null)}>تمام</button>
           </div>
         </div>
