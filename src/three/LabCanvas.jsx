@@ -22,16 +22,19 @@ export function buildInteractables(lab) {
   return list
 }
 
+const TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+
 export default function LabCanvas({ lab, input, onFocus, onLockChange, paused }) {
   const interactables = useMemo(() => buildInteractables(lab), [lab.containers])
   return (
     <Canvas
       className="lab-canvas"
-      dpr={[1, 1.5]}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      dpr={TOUCH ? [0.8, 0.9] : [1, 1.25]}
+      gl={{ antialias: !TOUCH, powerPreference: 'high-performance' }}
       camera={{ fov: 72, near: 0.05, far: 60, position: PLAYER_START }}
       onCreated={({ gl }) => {
         gl.toneMappingExposure = 1.05
+        if (typeof window !== 'undefined') window.__chemlabGL = gl
       }}
     >
       <Suspense fallback={null}>

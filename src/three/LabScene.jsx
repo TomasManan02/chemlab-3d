@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { useEffect, useRef } from 'react'
 import { BOTTLES, BOTTLE_SHELVES, ROOM, SLOTS, STATIONS } from './labLayout.js'
 import { CHEMICALS_BY_ID } from '../data/chemicals.js'
 import { CONTAINER_TYPES } from '../simulation/engine.js'
@@ -10,15 +11,49 @@ import { FunnelStation, ElectrolysisRig } from './BenchTools.jsx'
 const HALF_W = ROOM.width / 2
 const HALF_D = ROOM.depth / 2
 
+let floorTex = null
+function floorTexture() {
+  if (floorTex) return floorTex
+  const c = document.createElement('canvas')
+  c.width = 256
+  c.height = 256
+  const ctx = c.getContext('2d')
+  ctx.fillStyle = '#3a4a57'
+  ctx.fillRect(0, 0, 256, 256)
+  ctx.fillStyle = '#46565f'
+  ctx.fillRect(5, 5, 246, 246)
+  ctx.strokeStyle = '#2b3944'
+  ctx.lineWidth = 7
+  ctx.strokeRect(3, 3, 250, 250)
+  floorTex = new THREE.CanvasTexture(c)
+  floorTex.wrapS = THREE.RepeatWrapping
+  floorTex.wrapT = THREE.RepeatWrapping
+  floorTex.repeat.set(20, 16)
+  floorTex.colorSpace = THREE.SRGBColorSpace
+  return floorTex
+}
+
+function StaticGroup({ children }) {
+  const ref = useRef()
+  useEffect(() => {
+    if (!ref.current) return
+    ref.current.traverse((o) => {
+      if (o.isSprite || o.isLight) return
+      o.matrixAutoUpdate = false
+      o.updateMatrix()
+    })
+  }, [])
+  return <group ref={ref}>{children}</group>
+}
+
 function Lights() {
   return (
     <>
       <ambientLight intensity={1.5} />
       <hemisphereLight args={['#eaf6ff', '#2b3b4a', 1.4]} />
-      <directionalLight position={[4, 7, 5]} intensity={2.4} color="#ffffff" />
-      <pointLight position={[-3.6, 2.9, -1.4]} intensity={70} distance={15} decay={2} color="#e8f4ff" />
-      <pointLight position={[4.2, 2.9, 1.2]} intensity={62} distance={15} decay={2} color="#fff2de" />
-      <pointLight position={[5.9, 1.9, -4.2]} intensity={16} distance={8} decay={2} color="#8fe3ff" />
+      <directionalLight position={[4, 7, 5]} intensity={2.2} color="#ffffff" />
+      <pointLight position={[0.5, 2.9, 0.4]} intensity={95} distance={17} decay={2} color="#ffe9cc" />
+                  <pointLight position={[5.9, 1.9, -4.2]} intensity={16} distance={8} decay={2} color="#8fe3ff" />
     </>
   )
 }
@@ -28,41 +63,54 @@ function Room() {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
         <planeGeometry args={[ROOM.width, ROOM.depth]} />
-        <meshStandardMaterial color="#31414f" roughness={0.75} metalness={0.05} />
+        <meshLambertMaterial map={floorTexture()} color="#ffffff" />
       </mesh>
       <gridHelper args={[ROOM.width, 28, '#25455f', '#1b3247']} position={[0, 0.012, 0]} />
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, ROOM.height, 0]}>
         <planeGeometry args={[ROOM.width, ROOM.depth]} />
-        <meshStandardMaterial color="#1b2836" roughness={1} />
+        <meshLambertMaterial color="#243342" />
       </mesh>
       {/* walls */}
       <mesh position={[0, ROOM.height / 2, -HALF_D]}>
         <boxGeometry args={[ROOM.width, ROOM.height, 0.2]} />
-        <meshStandardMaterial color="#3c5266" roughness={0.95} />
+        <meshLambertMaterial color="#3c5266" />
       </mesh>
       <mesh position={[0, ROOM.height / 2, HALF_D]}>
         <boxGeometry args={[ROOM.width, ROOM.height, 0.2]} />
-        <meshStandardMaterial color="#35485c" roughness={0.95} />
+        <meshLambertMaterial color="#35485c" />
       </mesh>
       <mesh position={[-HALF_W, ROOM.height / 2, 0]}>
         <boxGeometry args={[0.2, ROOM.height, ROOM.depth]} />
-        <meshStandardMaterial color="#3a4f63" roughness={0.95} />
+        <meshLambertMaterial color="#3a4f63" />
       </mesh>
       <mesh position={[HALF_W, ROOM.height / 2, 0]}>
         <boxGeometry args={[0.2, ROOM.height, ROOM.depth]} />
-        <meshStandardMaterial color="#3a4f63" roughness={0.95} />
+        <meshLambertMaterial color="#3a4f63" />
+      </mesh>
+      {/* painted dado band */}
+      <mesh position={[0, 0.62, -HALF_D + 0.11]}>
+        <planeGeometry args={[ROOM.width, 1.2]} />
+        <meshLambertMaterial color="#1f4a5c" />
+      </mesh>
+      <mesh position={[-HALF_W + 0.11, 0.62, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[ROOM.depth, 1.2]} />
+        <meshLambertMaterial color="#1f4a5c" />
+      </mesh>
+      <mesh position={[HALF_W - 0.11, 0.62, 0]} rotation={[0, -Math.PI / 2, 0]}>
+        <planeGeometry args={[ROOM.depth, 1.2]} />
+        <meshLambertMaterial color="#1f4a5c" />
       </mesh>
       {/* skirting */}
       <mesh position={[0, 0.12, -HALF_D + 0.12]}>
         <boxGeometry args={[ROOM.width, 0.24, 0.06]} />
-        <meshStandardMaterial color="#2b4b66" />
+        <meshLambertMaterial color="#2b4b66" />
       </mesh>
       {/* ceiling light panels */}
       {[-3.2, 0, 3.2].map((x) =>
-        [-2.0, 0.9].map((z) => (
+        [-2.0, 0.9, 3.0].map((z) => (
           <mesh key={x + ':' + z} position={[x, ROOM.height - 0.05, z]} rotation={[Math.PI / 2, 0, 0]}>
             <planeGeometry args={[1.7, 0.62]} />
-            <meshStandardMaterial color="#eaf6ff" emissive="#d8f0ff" emissiveIntensity={1.2} />
+            <meshLambertMaterial color="#eaf6ff" emissive="#d8f0ff" emissiveIntensity={1.2} />
           </mesh>
         ))
       )}
@@ -70,19 +118,19 @@ function Room() {
       {[-2.6, 2.6].map((x) => (
         <mesh key={x} position={[x, 2.35, -HALF_D + 0.11]}>
           <planeGeometry args={[2.2, 1.1]} />
-          <meshStandardMaterial color="#8ec9ef" emissive="#6fb8e6" emissiveIntensity={0.9} />
+          <meshLambertMaterial color="#8ec9ef" emissive="#6fb8e6" emissiveIntensity={0.9} />
         </mesh>
       ))}
       {/* periodic table poster on the right wall */}
       <mesh position={[HALF_W - 0.11, 2.0, -0.4]} rotation={[0, -Math.PI / 2, 0]}>
         <planeGeometry args={[2.6, 1.5]} />
-        <meshStandardMaterial color="#123049" emissive="#0d2437" emissiveIntensity={0.6} />
+        <meshLambertMaterial color="#123049" emissive="#0d2437" emissiveIntensity={0.6} />
       </mesh>
       <Label3D text="الجدول الدوري" position={[HALF_W - 0.15, 1.15, -0.4]} scale={1.1} />
       {/* wall clock style info panel on the front wall */}
       <mesh position={[0, 1.9, HALF_D - 0.11]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[2.4, 1.2]} />
-        <meshStandardMaterial color="#102a41" emissive="#0b2233" emissiveIntensity={0.7} />
+        <meshLambertMaterial color="#102a41" emissive="#0b2233" emissiveIntensity={0.7} />
       </mesh>
     </group>
   )
@@ -95,24 +143,24 @@ function Bench({ lab }) {
       {/* bench base + top */}
       <mesh position={[0, 0.44, -3.08]}>
         <boxGeometry args={[9.6, 0.88, 1.05]} />
-        <meshStandardMaterial color="#1f3b52" roughness={0.7} metalness={0.15} />
+        <meshLambertMaterial color="#3d5b73" />
       </mesh>
       <mesh position={[0, 0.9, -3.08]}>
         <boxGeometry args={[9.9, 0.06, 1.15]} />
-        <meshStandardMaterial color="#dceaf2" roughness={0.35} metalness={0.05} />
+        <meshLambertMaterial color="#f2f7fa" />
       </mesh>
       {/* drawer handles */}
       {[-3.6, -1.2, 1.2, 3.6].map((x) => (
         <mesh key={x} position={[x, 0.62, -2.54]}>
           <boxGeometry args={[0.5, 0.05, 0.04]} />
-          <meshStandardMaterial color="#8fb4cc" metalness={0.7} roughness={0.3} />
+          <meshLambertMaterial color="#8fb4cc" />
         </mesh>
       ))}
 
       {/* glassware rack */}
       <mesh position={[3.6, 1.06, -3.5]}>
         <boxGeometry args={[1.6, 0.05, 0.22]} />
-        <meshStandardMaterial color="#9db9cc" metalness={0.5} roughness={0.4} />
+        <meshLambertMaterial color="#9db9cc" />
       </mesh>
       {['take-beaker', 'take-flask', 'take-tube'].map((id) => {
         const st = STATIONS.find((s) => s.id === id)
@@ -127,11 +175,11 @@ function Bench({ lab }) {
       <group position={[2.3, 0.92, -3.05]}>
         <mesh position={[0, 0.02, 0]}>
           <cylinderGeometry args={[0.09, 0.11, 0.04, 20]} />
-          <meshStandardMaterial color="#3b4a57" metalness={0.8} roughness={0.35} />
+          <meshLambertMaterial color="#3b4a57" />
         </mesh>
         <mesh position={[0, 0.12, 0]}>
           <cylinderGeometry args={[0.022, 0.03, 0.2, 16]} />
-          <meshStandardMaterial color="#b9c6d0" metalness={0.9} roughness={0.25} />
+          <meshLambertMaterial color="#b9c6d0" />
         </mesh>
         {flame && (
           <>
@@ -148,15 +196,15 @@ function Bench({ lab }) {
       <group position={[-2.7, 0.92, -3.05]}>
         <mesh position={[0, 0.1, 0]}>
           <boxGeometry args={[0.24, 0.2, 0.16]} />
-          <meshStandardMaterial color="#22323f" metalness={0.4} roughness={0.5} />
+          <meshLambertMaterial color="#22323f" />
         </mesh>
         <mesh position={[0, 0.14, 0.085]}>
           <planeGeometry args={[0.17, 0.1]} />
-          <meshStandardMaterial color="#0b2233" emissive="#22d3ee" emissiveIntensity={0.9} />
+          <meshLambertMaterial color="#0b2233" emissive="#22d3ee" emissiveIntensity={0.9} />
         </mesh>
         <mesh position={[0, 0.22, -0.02]} rotation={[0, 0, 0.2]}>
           <cylinderGeometry args={[0.008, 0.008, 0.3, 10]} />
-          <meshStandardMaterial color="#cfe3ef" metalness={0.7} roughness={0.3} />
+          <meshLambertMaterial color="#cfe3ef" />
         </mesh>
       </group>
 
@@ -164,15 +212,15 @@ function Bench({ lab }) {
       <group position={[-3.7, 0.92, -3.05]}>
         <mesh position={[0, 0.06, 0]}>
           <boxGeometry args={[0.34, 0.12, 0.3]} />
-          <meshStandardMaterial color="#233340" metalness={0.35} roughness={0.55} />
+          <meshLambertMaterial color="#233340" />
         </mesh>
         <mesh position={[0, 0.13, 0]}>
           <cylinderGeometry args={[0.12, 0.12, 0.015, 24]} />
-          <meshStandardMaterial color="#c8d8e2" metalness={0.85} roughness={0.25} />
+          <meshLambertMaterial color="#c8d8e2" />
         </mesh>
         <mesh position={[0, 0.08, 0.16]}>
           <planeGeometry args={[0.16, 0.05]} />
-          <meshStandardMaterial color="#0b2233" emissive="#34d399" emissiveIntensity={0.8} />
+          <meshLambertMaterial color="#0b2233" emissive="#34d399" emissiveIntensity={0.8} />
         </mesh>
       </group>
 
@@ -190,25 +238,25 @@ function FumeHood({ on }) {
     <group>
       <mesh position={[5.95, 0.45, -4.45]}>
         <boxGeometry args={[1.9, 0.9, 1.9]} />
-        <meshStandardMaterial color="#1f3b52" roughness={0.75} />
+        <meshLambertMaterial color="#3d5b73" />
       </mesh>
       <mesh position={[5.95, 0.93, -4.45]}>
         <boxGeometry args={[1.9, 0.06, 1.9]} />
-        <meshStandardMaterial color="#dceaf2" roughness={0.35} />
+        <meshLambertMaterial color="#f2f7fa" />
       </mesh>
       <mesh position={[5.95, 1.95, -5.4]}>
         <boxGeometry args={[1.9, 2.0, 0.06]} />
-        <meshStandardMaterial color="#22384c" roughness={0.8} />
+        <meshLambertMaterial color="#22384c" />
       </mesh>
       {[5.0, 6.9].map((x) => (
         <mesh key={x} position={[x, 1.95, -4.45]}>
           <boxGeometry args={[0.06, 2.0, 1.9]} />
-          <meshStandardMaterial color="#22384c" roughness={0.8} />
+          <meshLambertMaterial color="#22384c" />
         </mesh>
       ))}
       <mesh position={[5.95, 2.95, -4.45]}>
         <boxGeometry args={[1.96, 0.08, 1.96]} />
-        <meshStandardMaterial color="#2b4a63" roughness={0.7} />
+        <meshLambertMaterial color="#2b4a63" />
       </mesh>
       <mesh position={[5.95, 2.0, -3.52]}>
         <planeGeometry args={[1.85, 1.4]} />
@@ -216,7 +264,7 @@ function FumeHood({ on }) {
       </mesh>
       <mesh position={[5.95, 1.0, -4.45]}>
         <boxGeometry args={[1.7, 0.04, 1.6]} />
-        <meshStandardMaterial color="#cfdfe9" metalness={0.2} roughness={0.5} />
+        <meshLambertMaterial color="#cfdfe9" />
       </mesh>
       {on && <pointLight position={[5.95, 2.3, -4.4]} intensity={10} distance={4.5} color="#7fe4ff" />}
       <Label3D text={on ? "دولاب الغازات: شغال" : "دولاب الغازات: مقفول"} position={[5.95, 2.6, -3.4]} scale={1} />
@@ -229,22 +277,22 @@ function ChemicalCabinet() {
     <group>
       <mesh position={[6.95, 1.15, -0.8]}>
         <boxGeometry args={[0.06, 2.3, 4.9]} />
-        <meshStandardMaterial color="#1e3448" roughness={0.85} />
+        <meshLambertMaterial color="#1e3448" />
       </mesh>
       <mesh position={[6.6, 2.28, -0.8]}>
         <boxGeometry args={[0.76, 0.06, 4.9]} />
-        <meshStandardMaterial color="#2b4a63" roughness={0.7} />
+        <meshLambertMaterial color="#2b4a63" />
       </mesh>
       {[-3.2, 1.6].map((z) => (
         <mesh key={z} position={[6.6, 1.15, z]}>
           <boxGeometry args={[0.76, 2.3, 0.06]} />
-          <meshStandardMaterial color="#2b4a63" roughness={0.7} />
+          <meshLambertMaterial color="#2b4a63" />
         </mesh>
       ))}
       {BOTTLE_SHELVES.map((shelf, i) => (
         <mesh key={i} position={[shelf.x, shelf.y - 0.09, -0.8]}>
           <boxGeometry args={[0.7, 0.04, 4.8]} />
-          <meshStandardMaterial color="#33546e" metalness={0.2} roughness={0.6} />
+          <meshLambertMaterial color="#33546e" />
         </mesh>
       ))}
       {BOTTLES.map((b) => {
@@ -257,7 +305,7 @@ function ChemicalCabinet() {
             </mesh>
             <mesh position={[0, 0.15, 0]}>
               <cylinderGeometry args={[0.022, 0.022, 0.03, 12]} />
-              <meshStandardMaterial color="#5a7386" metalness={0.6} roughness={0.4} />
+              <meshLambertMaterial color="#5a7386" />
             </mesh>
             <Label3D text={chem.ar} position={[0, 0.27, 0]} scale={0.62} />
           </group>
@@ -274,35 +322,35 @@ function SinkAndSafety() {
       {/* counter */}
       <mesh position={[-6.25, 0.44, -1.8]}>
         <boxGeometry args={[1.3, 0.88, 3.2]} />
-        <meshStandardMaterial color="#1f3b52" roughness={0.7} />
+        <meshLambertMaterial color="#3d5b73" />
       </mesh>
       <mesh position={[-6.25, 0.9, -1.8]}>
         <boxGeometry args={[1.4, 0.06, 3.3]} />
-        <meshStandardMaterial color="#dceaf2" roughness={0.35} />
+        <meshLambertMaterial color="#f2f7fa" />
       </mesh>
       {/* basin */}
       <mesh position={[-6.25, 0.88, -1.8]}>
         <boxGeometry args={[0.8, 0.12, 0.9]} />
-        <meshStandardMaterial color="#8fa8b8" metalness={0.8} roughness={0.2} />
+        <meshLambertMaterial color="#8fa8b8" />
       </mesh>
       {/* faucet */}
       <mesh position={[-6.6, 1.15, -1.8]}>
         <cylinderGeometry args={[0.02, 0.02, 0.5, 12]} />
-        <meshStandardMaterial color="#c3d4de" metalness={0.9} roughness={0.2} />
+        <meshLambertMaterial color="#c3d4de" />
       </mesh>
       <mesh position={[-6.45, 1.38, -1.8]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.018, 0.018, 0.32, 12]} />
-        <meshStandardMaterial color="#c3d4de" metalness={0.9} roughness={0.2} />
+        <meshLambertMaterial color="#c3d4de" />
       </mesh>
       {/* eyewash */}
       <group position={[-6.25, 0.95, 0.9]}>
         <mesh>
           <cylinderGeometry args={[0.12, 0.09, 0.1, 18]} />
-          <meshStandardMaterial color="#4ea88a" metalness={0.4} roughness={0.4} />
+          <meshLambertMaterial color="#4ea88a" />
         </mesh>
         <mesh position={[0, 0.14, 0]}>
           <cylinderGeometry args={[0.012, 0.012, 0.18, 10]} />
-          <meshStandardMaterial color="#b9d6cf" metalness={0.8} roughness={0.3} />
+          <meshLambertMaterial color="#b9d6cf" />
         </mesh>
       </group>
       <Label3D text="غسالة العين" position={[-6.0, 1.35, 0.9]} scale={0.8} />
@@ -310,15 +358,15 @@ function SinkAndSafety() {
       <group position={[-6.5, 1.1, 1.6]}>
         <mesh>
           <cylinderGeometry args={[0.03, 0.03, 2.1, 12]} />
-          <meshStandardMaterial color="#5b7c93" metalness={0.7} roughness={0.35} />
+          <meshLambertMaterial color="#5b7c93" />
         </mesh>
         <mesh position={[0.25, 1.0, 0]} rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.03, 0.03, 0.5, 12]} />
-          <meshStandardMaterial color="#5b7c93" metalness={0.7} roughness={0.35} />
+          <meshLambertMaterial color="#5b7c93" />
         </mesh>
         <mesh position={[0.5, 0.95, 0]}>
           <cylinderGeometry args={[0.16, 0.16, 0.05, 18]} />
-          <meshStandardMaterial color="#8fb4cc" metalness={0.8} roughness={0.3} />
+          <meshLambertMaterial color="#8fb4cc" />
         </mesh>
       </group>
       <Label3D text="دش الطوارئ" position={[-6.2, 2.3, 1.6]} scale={0.8} />
@@ -326,18 +374,18 @@ function SinkAndSafety() {
       <group position={[6.85, 1.1, 3.4]}>
         <mesh>
           <cylinderGeometry args={[0.09, 0.09, 0.45, 18]} />
-          <meshStandardMaterial color="#c0392b" roughness={0.5} />
+          <meshLambertMaterial color="#c0392b" />
         </mesh>
         <mesh position={[0, 0.27, 0]}>
           <cylinderGeometry args={[0.03, 0.03, 0.08, 12]} />
-          <meshStandardMaterial color="#3b4a57" metalness={0.8} roughness={0.3} />
+          <meshLambertMaterial color="#3b4a57" />
         </mesh>
       </group>
       {/* info screen */}
       <group position={[-6.85, 1.75, 3.2]} rotation={[0, Math.PI / 2, 0]}>
         <mesh>
           <planeGeometry args={[1.1, 0.66]} />
-          <meshStandardMaterial color="#062033" emissive="#0e7490" emissiveIntensity={1.1} />
+          <meshLambertMaterial color="#062033" emissive="#0e7490" emissiveIntensity={1.1} />
         </mesh>
       </group>
       <Label3D text="شاشة إرشادات المعمل" position={[-6.5, 2.25, 3.2]} scale={0.85} />
@@ -381,21 +429,21 @@ function Props() {
         <group key={x} position={[x, 0, -1.9]}>
           <mesh position={[0, 0.55, 0]}>
             <cylinderGeometry args={[0.2, 0.2, 0.06, 20]} />
-            <meshStandardMaterial color="#2f4a63" />
+            <meshLambertMaterial color="#2f4a63" />
           </mesh>
           <mesh position={[0, 0.27, 0]}>
             <cylinderGeometry args={[0.03, 0.03, 0.55, 12]} />
-            <meshStandardMaterial color="#7d94a8" metalness={0.7} roughness={0.3} />
+            <meshLambertMaterial color="#7d94a8" />
           </mesh>
         </group>
       ))}
       <mesh position={[0, 1.2, -3.58]}>
         <boxGeometry args={[9.9, 0.55, 0.04]} />
-        <meshStandardMaterial color="#3d5972" roughness={0.6} />
+        <meshLambertMaterial color="#3d5972" />
       </mesh>
       <mesh position={[-6.8, 1.9, -3.0]} rotation={[0, Math.PI / 2, 0]}>
         <boxGeometry args={[2.4, 0.05, 0.32]} />
-        <meshStandardMaterial color="#8fa8b8" metalness={0.4} roughness={0.4} />
+        <meshLambertMaterial color="#8fa8b8" />
       </mesh>
       {[-3.9, -3.3, -2.7, -2.1].map((z) => (
         <mesh key={z} position={[-6.8, 2.03, z]}>
@@ -405,12 +453,12 @@ function Props() {
       ))}
       <mesh position={[-6.88, 1.75, 2.0]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[1.8, 1.0]} />
-        <meshStandardMaterial color="#dfe9f0" roughness={0.5} />
+        <meshLambertMaterial color="#dfe9f0" />
       </mesh>
       <Label3D text="قواعد المعمل" position={[-6.55, 2.42, 2.0]} scale={0.8} />
       <mesh position={[-5.2, 0.25, 3.4]}>
         <cylinderGeometry args={[0.22, 0.2, 0.5, 18]} />
-        <meshStandardMaterial color="#3f5a73" roughness={0.7} />
+        <meshLambertMaterial color="#3f5a73" />
       </mesh>
       <Label3D text="سلة النفايات" position={[-5.2, 0.7, 3.4]} scale={0.7} />
     </group>
@@ -423,6 +471,7 @@ export default function LabScene({ lab }) {
       <color attach="background" args={['#0b1a29']} />
       <fog attach="fog" args={['#0b1a29', 20, 42]} />
       <Lights />
+      <StaticGroup>
       <Room />
       <Bench lab={lab} />
       <FumeHood on={lab.hoodOn} />
@@ -431,6 +480,7 @@ export default function LabScene({ lab }) {
       <Props />
       <RoomDetail />
       <group scale={1.25}><FunnelStation /></group>
+      </StaticGroup>
       <group scale={1.35}><ElectrolysisRig state={lab.electrolysis} /></group>
       <SlotContainers lab={lab} />
     </>

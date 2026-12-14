@@ -11,25 +11,25 @@ export default function RoomDetail() {
   return (
     <group>
       {/* island bench in the middle-left of the room */}
-      <group position={[-2.2, 0, 1.7]}>
+      <group position={[-2.5, 0, 0.9]}>
         <mesh position={[0, 0.44, 0]}>
-          <boxGeometry args={[3.2, 0.88, 1.0]} />
-          <meshStandardMaterial color="#22405a" roughness={0.7} metalness={0.12} />
+          <boxGeometry args={[2.8, 0.88, 0.95]} />
+          <meshLambertMaterial color="#3d5b73" />
         </mesh>
         <mesh position={[0, 0.9, 0]}>
-          <boxGeometry args={[3.3, 0.07, 1.1]} />
-          <meshStandardMaterial color="#e2eef5" roughness={0.32} metalness={0.05} />
+          <boxGeometry args={[2.9, 0.07, 1.05]} />
+          <meshLambertMaterial color="#7a5636" />
         </mesh>
         {[-1.0, 1.0].map((x) => (
           <mesh key={x} position={[x, 0.62, 0.52]}>
             <boxGeometry args={[0.42, 0.05, 0.04]} />
-            <meshStandardMaterial color="#8fb4cc" metalness={0.7} roughness={0.3} />
+            <meshLambertMaterial color="#8fb4cc" />
           </mesh>
         ))}
         {/* rack of test tubes on the island */}
         <mesh position={[-1.1, 1.02, -0.2]}>
           <boxGeometry args={[0.7, 0.04, 0.16]} />
-          <meshStandardMaterial color="#9db9cc" metalness={0.4} roughness={0.45} />
+          <meshLambertMaterial color="#9db9cc" />
         </mesh>
         {[-1.35, -1.15, -0.95, -0.75].map((x) => (
           <mesh key={x} position={[x, 1.11, -0.2]}>
@@ -54,7 +54,7 @@ export default function RoomDetail() {
         <group key={x} position={[x, 2.35, -HALF_D + 0.22]}>
           <mesh>
             <boxGeometry args={[1.9, 1.0, 0.4]} />
-            <meshStandardMaterial color="#264a66" roughness={0.65} metalness={0.15} />
+            <meshLambertMaterial color="#c9d6de" />
           </mesh>
           <mesh position={[0, 0, 0.21]}>
             <planeGeometry args={[1.7, 0.85]} />
@@ -62,7 +62,7 @@ export default function RoomDetail() {
           </mesh>
           <mesh position={[0, 0, 0.16]}>
             <boxGeometry args={[1.6, 0.03, 0.02]} />
-            <meshStandardMaterial color="#9fc0d6" metalness={0.6} roughness={0.35} />
+            <meshLambertMaterial color="#9fc0d6" />
           </mesh>
           {[-0.55, 0, 0.55].map((cx) => (
             <mesh key={cx} position={[cx, 0.18, 0.02]}>
@@ -76,12 +76,12 @@ export default function RoomDetail() {
       {/* ceiling duct + extractors */}
       <mesh position={[0, ROOM.height - 0.35, -0.2]}>
         <boxGeometry args={[ROOM.width - 1.2, 0.3, 0.5]} />
-        <meshStandardMaterial color="#33495c" roughness={0.6} metalness={0.4} />
+        <meshLambertMaterial color="#33495c" />
       </mesh>
       {[-4.0, 4.0].map((x) => (
         <mesh key={x} position={[x, ROOM.height - 0.6, -0.2]}>
           <boxGeometry args={[0.9, 0.3, 0.9]} />
-          <meshStandardMaterial color="#3c5568" roughness={0.55} metalness={0.35} />
+          <meshLambertMaterial color="#3c5568" />
         </mesh>
       ))}
 
@@ -89,15 +89,15 @@ export default function RoomDetail() {
       <group position={[-3.4, 0, HALF_D - 0.14]}>
         <mesh position={[0, 1.05, 0]}>
           <boxGeometry args={[1.3, 2.1, 0.08]} />
-          <meshStandardMaterial color="#2f4a63" roughness={0.7} />
+          <meshLambertMaterial color="#4a6b84" />
         </mesh>
         <mesh position={[0.45, 1.05, -0.06]}>
           <boxGeometry args={[0.06, 0.06, 0.1]} />
-          <meshStandardMaterial color="#c9d7e2" metalness={0.8} roughness={0.25} />
+          <meshLambertMaterial color="#c9d7e2" />
         </mesh>
         <mesh position={[0, 2.35, -0.06]}>
           <planeGeometry args={[0.9, 0.3]} />
-          <meshStandardMaterial color="#0f7a3f" emissive="#12a053" emissiveIntensity={0.9} />
+          <meshLambertMaterial color="#0f7a3f" emissive="#12a053" emissiveIntensity={0.9} />
         </mesh>
         <Label3D text="مخرج الطوارئ" position={[0, 2.75, -0.1]} scale={0.75} />
       </group>
@@ -106,21 +106,21 @@ export default function RoomDetail() {
       <group position={[3.6, 1.5, HALF_D - 0.14]}>
         <mesh>
           <boxGeometry args={[0.6, 0.6, 0.14]} />
-          <meshStandardMaterial color="#e7eef4" roughness={0.6} />
+          <meshLambertMaterial color="#e7eef4" />
         </mesh>
         <mesh position={[0, 0, -0.08]}>
           <planeGeometry args={[0.16, 0.05]} />
-          <meshStandardMaterial color="#c0392b" />
+          <meshLambertMaterial color="#c0392b" />
         </mesh>
         <mesh position={[0, 0, -0.08]}>
           <planeGeometry args={[0.05, 0.16]} />
-          <meshStandardMaterial color="#c0392b" />
+          <meshLambertMaterial color="#c0392b" />
         </mesh>
         <Label3D text="صندوق إسعافات أولية" position={[0, 0.45, -0.12]} scale={0.7} />
       </group>
       <mesh position={[1.4, 1.6, HALF_D - 0.14]}>
         <boxGeometry args={[0.5, 0.7, 0.12]} />
-        <meshStandardMaterial color="#b23b2f" roughness={0.7} />
+        <meshLambertMaterial color="#b23b2f" />
       </mesh>
       <Label3D text="بطانية حريق" position={[1.4, 2.1, HALF_D - 0.2]} scale={0.7} />
 
@@ -128,7 +128,7 @@ export default function RoomDetail() {
       <group position={[5.4, 2.6, -HALF_D + 0.14]} rotation={[Math.PI / 2, 0, 0]}>
         <mesh>
           <cylinderGeometry args={[0.22, 0.22, 0.05, 24]} />
-          <meshStandardMaterial color="#e8f2fb" roughness={0.5} />
+          <meshLambertMaterial color="#e8f2fb" />
         </mesh>
       </group>
 
@@ -136,16 +136,16 @@ export default function RoomDetail() {
       <group position={[5.5, 0, 2.6]}>
         <mesh position={[0, 0.45, 0]}>
           <boxGeometry args={[0.7, 0.06, 0.5]} />
-          <meshStandardMaterial color="#9fb6c6" metalness={0.6} roughness={0.35} />
+          <meshLambertMaterial color="#9fb6c6" />
         </mesh>
         <mesh position={[0, 0.85, 0]}>
           <boxGeometry args={[0.7, 0.05, 0.5]} />
-          <meshStandardMaterial color="#9fb6c6" metalness={0.6} roughness={0.35} />
+          <meshLambertMaterial color="#9fb6c6" />
         </mesh>
         {[[-0.3, -0.2], [0.3, -0.2], [-0.3, 0.2], [0.3, 0.2]].map(([x, z], i) => (
           <mesh key={i} position={[x, 0.22, z]}>
             <cylinderGeometry args={[0.02, 0.02, 0.44, 8]} />
-            <meshStandardMaterial color="#7d94a8" metalness={0.7} roughness={0.3} />
+            <meshLambertMaterial color="#7d94a8" />
           </mesh>
         ))}
         {[-0.2, 0.05, 0.25].map((x) => (
@@ -160,7 +160,7 @@ export default function RoomDetail() {
       {/* hazard signs on the wall above the bench */}
       <mesh position={[-4.6, 2.3, -HALF_D + 0.14]}>
         <planeGeometry args={[0.45, 0.45]} />
-        <meshStandardMaterial color="#f6b73c" />
+        <meshLambertMaterial color="#f6b73c" />
       </mesh>
       <Label3D text="ممنوع الأكل والشرب" position={[-4.6, 2.85, -HALF_D + 0.2]} scale={0.65} />
 
@@ -169,11 +169,11 @@ export default function RoomDetail() {
         <group key={x} position={[x, 1.12, -HALF_D + 0.16]} rotation={[Math.PI / 2, 0, 0]}>
           <mesh>
             <cylinderGeometry args={[0.035, 0.035, 0.08, 12]} />
-            <meshStandardMaterial color="#b9c6d0" metalness={0.85} roughness={0.25} />
+            <meshLambertMaterial color="#b9c6d0" />
           </mesh>
           <mesh position={[0.35, 0, 0]}>
             <boxGeometry args={[0.12, 0.12, 0.04]} />
-            <meshStandardMaterial color="#e8f2fb" roughness={0.6} />
+            <meshLambertMaterial color="#e8f2fb" />
           </mesh>
         </group>
       ))}
