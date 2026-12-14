@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import {
   CONTAINER_TYPES,
   attemptAdd,
@@ -18,10 +18,23 @@ export function useLab() {
   return useContext(Ctx)
 }
 
-const EMPTY_LAB = { containers: [], held: null, hoodOn: false, readings: [], events: [], mission: null }
+const EMPTY_LAB = { containers: [], held: null, hoodOn: false, readings: [], events: [], mission: null, electrolysis: { on: false, h2: 0, o2: 0 } }
 
 export function LabProvider({ children }) {
   const [lab, setLab] = useState(EMPTY_LAB)
+
+  useEffect(() => {
+    if (!lab.electrolysis.on) return
+    const id = setInterval(() => {
+      setLab((l) => {
+        if (!l.electrolysis.on) return l
+        const h2 = Math.min(60, l.electrolysis.h2 + 2)
+        const o2 = Math.min(30, l.electrolysis.o2 + 1)
+        return { ...l, electrolysis: { on: h2 < 60, h2, o2 } }
+      })
+    }, 1200)
+    return () => clearInterval(id)
+  }, [lab.electrolysis.on])
 
   const api = useMemo(() => {
     const withEvent = (l, ev) => ({
@@ -148,6 +161,18 @@ export function LabProvider({ children }) {
             { status: 'good', title: 'ترشيح', message: 'الصلب/الراسب اتحجز على ورق الترشيح، والسائل اللي عدّى هو الرشاحة.' }
           )
         }),
+      toggleElectrolysis: () =>
+        setLab((l) =>
+          withEvent({ ...l, electrolysis: { ...l.electrolysis, on: !l.electrolysis.on } }, {
+            status: 'info',
+            title: !l.electrolysis.on ? 'التحليل الكهربائي اشتغل' : 'التحليل الكهربائي اتقفل',
+            message: !l.electrolysis.on
+              ? 'التيار بيفصل الماء: هيدروجين عند الكاثود وأكسجين عند الأنود بنسبة 2:1.'
+              : 'الغاز المتجمع: هيدروجين ' + l.electrolysis.h2 + ' مل وأكسجين ' + l.electrolysis.o2 + ' مل.',
+          })
+        ),
+      resetElectrolysis: () =>
+        setLab((l) => withEvent({ ...l, electrolysis: { on: false, h2: 0, o2: 0 } }, { status: 'info', title: 'الجهاز اتفضّى واتصفّر' })),
       toggleHood: () =>
         setLab((l) =>
           withEvent({ ...l, hoodOn: !l.hoodOn }, {

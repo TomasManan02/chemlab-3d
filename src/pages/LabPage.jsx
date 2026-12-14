@@ -102,6 +102,8 @@ export default function LabPage() {
     else if (focus.kind === 'ph') actions.measureHeld('ph')
     else if (focus.kind === 'balance') actions.measureHeld('mass')
     else if (focus.kind === 'sink') actions.rinseHeld()
+    else if (focus.kind === 'filter') actions.filterHeld()
+    else if (focus.kind === 'electrolysis') actions.toggleElectrolysis()
     else if (focus.kind === 'hood') actions.toggleHood()
     else if (focus.kind === 'info') setInfoCard(focus.label)
   }, [focus, lab.held, actions])
@@ -131,10 +133,12 @@ export default function LabPage() {
     if (focus.kind === 'ph') return lab.held ? 'اقيس pH المحلول' : 'جهاز pH — امسك إناء فيه محلول'
     if (focus.kind === 'balance') return lab.held ? 'اقيس كتلة المحتوى' : 'الميزان — امسك إناء فيه مواد'
     if (focus.kind === 'sink') return lab.held ? 'اغسل الإناء وافرغه' : 'حوض الغسيل'
+    if (focus.kind === 'filter') return lab.held ? 'رشّح اللي في إيدك على القمع' : 'قمع الترشيح — امسك إناء فيه صلب غير ذائب'
+    if (focus.kind === 'electrolysis') return lab.electrolysis.on ? 'اقفل التيار' : 'شغّل التيار (تحليل الماء)'
     if (focus.kind === 'hood') return lab.hoodOn ? 'اقفل شفط الغازات' : 'شغّل شفط الغازات'
     if (focus.kind === 'info') return `اعرف أكتر: ${focus.label}`
     return null
-  }, [focus, lab.held, lab.hoodOn])
+  }, [focus, lab.held, lab.hoodOn, lab.electrolysis.on])
 
   const mission = useMemo(() => EXPERIMENTS.find((e) => e.id === lab.mission) || null, [lab.mission])
   const [missionDone, setMissionDone] = useState({ key: null, done: [] })
@@ -170,6 +174,9 @@ export default function LabPage() {
           <Link className="lab-chip" to="/dashboard">← خروج</Link>
           <span className="lab-chip hide-mobile">🧪 المعمل الحر</span>
           <span className="lab-chip">{lab.hoodOn ? '🌬️ دولاب الغازات شغال' : '🚫 دولاب الغازات مقفول'}</span>
+          <span className="lab-chip hide-mobile">
+            {lab.electrolysis.on ? '⚡ H2 ' + lab.electrolysis.h2 + ' مل / O2 ' + lab.electrolysis.o2 + ' مل' : '⚡ التحليل الكهربائي مقفول'}
+          </span>
           {lab.held ? (
             <span className="lab-chip">✋ {CONTAINER_TYPES[lab.held.kind].ar} — {describeContainer(lab.held)}</span>
           ) : (
