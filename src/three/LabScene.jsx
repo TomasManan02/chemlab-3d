@@ -16,10 +16,9 @@ function Lights() {
       <ambientLight intensity={1.5} />
       <hemisphereLight args={['#eaf6ff', '#2b3b4a', 1.4]} />
       <directionalLight position={[4, 7, 5]} intensity={2.4} color="#ffffff" />
-      <pointLight position={[-4, 2.9, -1.5]} intensity={45} distance={13} decay={2} color="#dcefff" />
-      <pointLight position={[4.5, 2.9, 1.5]} intensity={40} distance={13} decay={2} color="#fff0d8" />
+      <pointLight position={[-3.6, 2.9, -1.4]} intensity={70} distance={15} decay={2} color="#e8f4ff" />
+      <pointLight position={[4.2, 2.9, 1.2]} intensity={62} distance={15} decay={2} color="#fff2de" />
       <pointLight position={[5.9, 1.9, -4.2]} intensity={16} distance={8} decay={2} color="#8fe3ff" />
-      <pointLight position={[0, 2.9, 3.4]} intensity={35} distance={13} decay={2} color="#eaf4ff" />
     </>
   )
 }

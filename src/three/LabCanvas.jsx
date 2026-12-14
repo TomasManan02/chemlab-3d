@@ -27,7 +27,7 @@ export default function LabCanvas({ lab, input, onFocus, onLockChange, paused })
   return (
     <Canvas
       className="lab-canvas"
-      dpr={[1, 1.7]}
+      dpr={[1, 1.5]}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       camera={{ fov: 72, near: 0.05, far: 60, position: PLAYER_START }}
       onCreated={({ gl }) => {
